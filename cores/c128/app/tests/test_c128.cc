@@ -1328,6 +1328,36 @@ int main()
             CHECK(r->io.dm.rom() == s41);
             delete (CbmDrive *)r->c.drive; r->c.drive = 0;
             delete r;
+            // #424: "Drive A model" 1541 keeps drive A the 1541 although 1571.rom is there; Auto gives the 1571 back; a .d71 in the drive stays and is named; no 1541 ROM is named
+            {
+                Bytes s71 = pattern(9, 32768);
+                Rig *q = rig(true, true);
+                q->io.dm.has1571 = true;
+                q->fs.put("/usb0/roms/c128/1571.rom", s71);
+                q->set("Drive A model", 1);
+                CHECK(q->boot());
+                CHECK_STR(((CbmDrive *)q->c.drive)->type_name(), "1541");
+                CHECK(q->io.dm.rom() == s41);
+                auto model = [&](int v) {
+                    OpResult t;
+                    q->set("Drive A model", v);
+                    CHECK_EQ(ops_call(&q->c, "machine.cold_reset", 0, 0, &t), OPE_OK);
+                };
+                model(0);
+                CHECK_STR(((CbmDrive *)q->c.drive)->type_name(), "1571");
+                CHECK(q->io.dm.rom() == s71);
+                q->fs.put("/usb0/two.d71", Bytes(349696, 0));
+                OpIn md[3] = { in_str("slot", "iec:drive_a"), in_str("path", "/usb0/two.d71"), in_str("mode", "ro") };
+                OpResult qm, qr;
+                CHECK_EQ(ops_call(&q->c, "drive.mount", md, 3, &qm), OPE_OK);
+                OpIn on[1] = { in_int("value", 1) };
+                CHECK_EQ(ops_call(&q->c, "c128.set_drive_model", on, 1, &qm), OPE_OK);
+                setrom(*q, 0, &qr);
+                CHECK_STR(((CbmDrive *)q->c.drive)->type_name(), "1571");
+                CHECK(strstr(qr.msg, "Drive A stays the 1571. Eject the .d71") != 0);
+                delete (CbmDrive *)q->c.drive; q->c.drive = 0;
+                delete q;
+            }
             // T170 D8 decision 2 (JiffyDOS wins): 1571.rom is there; ROM set JiffyDOS = drive A is the 1541 with its JiffyDOS ROM, Standard = the 1571
             {
                 Bytes s71 = pattern(9, 32768);

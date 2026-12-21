@@ -439,6 +439,13 @@ key = "System Mode"
 values = ["PAL", "NTSC", "PAL-60", "NTSC-50"]
 apply = "c128.set_sysmode"
 
+# Auto: drive A is the 1571 when its ROM is there. 1541: it stays the 1541, for C64 mode programs that fail on the 1571. A .d81 moves it to the 1581 either way
+[[core_setting]]
+key = "Drive A model"
+values = ["Auto", "1541"]
+when = "reset"
+apply = "c128.set_drive_model"
+
 [[core_setting]]
 key = "ROM set"
 values = ["Standard", "JiffyDOS"]

@@ -59,6 +59,7 @@ struct C128State {
     uint8_t rows_hold;                                  // 1: frames of 200 lines or less have been seen since rows_ms while the layer is 480
     uint32_t rows_ms;                                   // now_ms of the first such frame
     uint8_t romset;                                     // the setting: 0 Standard, 1 JiffyDOS
+    uint8_t only_1541;                                  // the setting "Drive A model": 0 Auto (want_1541's rules), 1 the 1541 although a 1571 ROM is there (#424)
     uint8_t have_img;                                   // `std` holds an image
     uint8_t chr_ok;                                     // the VIC's character store holds the character ROMs of `std`
     uint8_t jf_c64, jf_c128;                            // the kit's parts that were selected and taken
@@ -96,6 +97,8 @@ static C128State *c128_state(CoreCtx *c)
 #define KEY_AUTO  "Auto switch"
 #define KEY_AUTOT "Auto switch time"
 #define KEY_ROMSET "ROM set"
+#define KEY_DRVMODEL "Drive A model"
+static const char *const drvmodel_names[] = { "Auto", "1541" };   // Auto: the 1571 when its ROM is there; a .d81 moves drive A to the 1581 either way
 static const char *const romset_names[] = { "Standard", "JiffyDOS" };
 // T185 D4: the four kit files are selected by the person (kind 3: a file selector, the path in the .cfg); none is selected by default
 #define KEY_JF_C128 "JiffyDOS C128 ROM"
@@ -146,7 +149,7 @@ static const int16_t filter_offset[FILTER_CUSTOM] = { -780, -780, -405, 0, 400, 
     { "SID " #n " 6581 Base", sid_base_names, 512, SID_BASE_DEF, WHEN_LIVE, "c128.set_base" #n, 0, 0, "audio", 0, 0, "reDIP:SID " #n " 6581 base" }, \
     { "SID " #n " 6581 Offset", sid_offset_names, 2048, SID_OFFSET_DEF - SID_OFFSET_MIN, WHEN_LIVE, "c128.set_offset" #n, 0, SID_OFFSET_MIN, "audio", 0, 0, "reDIP:SID " #n " 6581 offset" },
 
-static const Setting settings[25 + CBM1541_NSETTINGS] = {
+static const Setting settings[26 + CBM1541_NSETTINGS] = {
     { KEY_D4080, d4080_names, 2, 0, WHEN_RESET, "c128.set_d4080", 0, 0, 0, 0, 0, "40/80 DISPLAY" },
     { KEY_MON,   mon_names,   2, 0, WHEN_LIVE, "c128.set_monitor", 0 },
     { KEY_AUTO,  onoff_names, 2, 1, WHEN_LIVE, "c128.set_auto", 0 },
@@ -156,6 +159,7 @@ static const Setting settings[25 + CBM1541_NSETTINGS] = {
     { "Mouse Sensitivity", mouse_sens_names, 16, 0, WHEN_LIVE, "mouse.sens", 0, 1, "input", 0, 0, "Mouse sensitivity" },
     { "Datasette port", dset_names, 2, 0, WHEN_LIVE, "c128.set_dset", 0 },
     { KEY_SYSMODE, sysmode_names, 4, 0, WHEN_LIVE, "c128.set_sysmode", 0 },
+    { KEY_DRVMODEL, drvmodel_names, 2, 0, WHEN_RESET, "c128.set_drive_model", 0 },      // before the ROM set: that operation puts the drive ROMs and moves the drive
     { KEY_ROMSET, romset_names, 2, 0, WHEN_RESET, "c128.set_romset", 0 },
     { KEY_JF_C128, kit_none, 1, 0, WHEN_RESET, "c128.use_jiffy_c128", 0, 0, 0, 3 },
     { KEY_JF_C64,  kit_none, 1, 0, WHEN_RESET, "c128.use_jiffy_c64",  0, 0, 0, 3 },
@@ -1018,6 +1022,9 @@ static int prefer_1541(CoreCtx *c, bool on, char *msg, int msglen)
 // Standard pins the 1541 when the 1571 has no stock ROM but a JiffyDOS one (D8: Standard without 1571.rom is the 1541; the JiffyDOS 1571 ROM must not run under Standard).
 static bool want_1541(const C128State *s)
 {
+    if (s->only_1541) {
+        return true;
+    }
     return s->romset == 1 ? (s->d1541.n_jiffy && !s->d1571.n_jiffy) : (s->d1571.n_jiffy && !s->d1571.n_stock);
 }
 static const char *drive_type_name(CoreCtx *c)
@@ -1043,6 +1050,14 @@ static void say_drive(CoreCtx *c, char *msg, int msglen)
         snprintf(msg, msglen, "%s", m);
     }
 }
+// The person asked for the 1541 and drive A still runs the 1571: why (a two-sided disk is in, or there is no 1541 ROM). Empty when all is as asked.
+static void note_1541(CoreCtx *c, const char *refused, char *msg, int msglen)
+{
+    msg[0] = 0;
+    if (c128_state(c)->only_1541 && !strcmp(drive_type_name(c), "1571")) {
+        snprintf(msg, msglen, "Drive A stays the 1571. %s", refused[0] ? refused : "The 1541 needs its ROM: dos1541-325302-01+901229-05.bin or 1541.rom.");
+    }
+}
 static void apply_drives(CoreCtx *c, char *msg, int msglen)
 {
     C128State *s = c128_state(c);
@@ -1056,8 +1071,17 @@ static void apply_drives(CoreCtx *c, char *msg, int msglen)
     drive_pick_apply(c, s->d1581, kind1581, s->romset == 1, m2, sizeof(m2));
     drive_pick_apply(c, s->d1571, kind1571, s->romset == 1, m3, sizeof(m3));    // T170 D10: JiffyDOS 1571 under the ROM set JiffyDOS when its file is there, else the stock 1571
     say_drive(c, 0, 0);
+    char m5[OP_MSG_MAX];
+    note_1541(c, m4, m5, sizeof(m5));
     if (msg && msglen) {
-        snprintf(msg, msglen, "%s%s%s%s%s", m1, m1[0] && m2[0] ? "; " : "", m2, (m1[0] || m2[0]) && m3[0] ? "; " : "", m3);
+        const char *const part[4] = { m5, m1, m2, m3 };
+        int w = 0;
+        msg[0] = 0;
+        for (int i = 0; i < 4 && w < msglen - 1; i++) {
+            if (part[i][0]) {
+                w += snprintf(msg + w, (size_t)(msglen - w), "%s%s", w ? "; " : "", part[i]);
+            }
+        }
     }
 }
 
@@ -1155,6 +1179,13 @@ static int op_set_romset(CoreCtx *c, const OpArgs &a, OpOut &o)
     return OPE_OK;
 }
 static const ArgSpec romset_arg[] = { ARG_INT("value", 0, 1) };
+
+// The drive model (WHEN_RESET), kept for the ROM set's operation, which runs after it in the same hold and moves the drive.
+static int op_set_drive_model(CoreCtx *c, const OpArgs &a, OpOut &)
+{
+    c128_state(c)->only_1541 = a.i(0) ? 1 : 0;
+    return OPE_OK;
+}
 
 // The system image is the boot0.rom file, or VICE's six files (T258): the parts at their offsets in the image, found by VICE's names.
 static const RomSpec roms[11] = {
@@ -1438,6 +1469,7 @@ static void c128_register(OpRegistry &r)
     r.add_op("c128.use_jiffy_1581", kit_arg, 1, op_use_jf_1581);
     r.add_op("c128.use_jiffy_1571", kit_arg, 1, op_use_jf_1571);
     r.add_op("c128.set_drive_rom", path_arg, 1, op_set_drive_rom);
+    r.add_op("c128.set_drive_model", romset_arg, 1, op_set_drive_model);
     r.add_op("c128.set_romset", romset_arg, 1, op_set_romset);
     r.add_op("c128.set_monitor", mon_arg, 1, op_set_monitor);
     r.add_op("c128.set_auto", onoff_arg, 1, op_set_auto);
@@ -1546,7 +1578,7 @@ const CoreDesc c128_desc = {
     "C128 Settings",
     1,
     roms, 11,
-    settings, 25 + CBM1541_NSETTINGS,
+    settings, 26 + CBM1541_NSETTINGS,
     tasks, 2 + CBM1541_NTASKS + CBM1581_NTASKS + C128_1571_NTASKS,
     filetypes, 9,
     media, 1,
