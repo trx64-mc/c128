@@ -1,0 +1,1972 @@
+schema = 1
+
+[[source]]
+id = "chipsets/chipset-c64"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/chipsets/chipset-c64/c64_keyboard.v"
+to = "vendor/icepi/c64_keyboard.v"
+sha256 = "69381aad901e7bcc750c9b1d1782a89b9c0c46ab43b4dd3b5fc1c6acdf563e1d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/chipsets/chipset-c64/c64_pla.v"
+to = "vendor/icepi/c64_pla.v"
+sha256 = "f7b77fc2cdf1b0d6963c661d527f50be296299a15f7cdf052e05c472d5038bfa"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/chipsets/chipset-c64/c64_ram.v"
+to = "vendor/icepi/c64_ram.v"
+sha256 = "e34c6caa725263aeed27487ebc41ac5d25452ce9ade8f16ec438226f1f6e758f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/chipsets/chipset-c64/c64_tape.v"
+to = "vendor/icepi/c64_tape.v"
+sha256 = "8b884a7cba0ab215fca766cdb4571af4d82e1eeb1587e760b56d4b11942f8efe"
+mode = "100644"
+
+[[source]]
+id = "cpus/cpu-6502n-gideon"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/alu.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/alu.vhd"
+sha256 = "d2ce3685b3fe07656bbe06c14f1f630955e73a8f19c1daa8c6230220a776377c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/bit_cpx_cpy.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/bit_cpx_cpy.vhd"
+sha256 = "a4300310e725e9ba86498983458c93de9362f9a975250d2fc6eacc28f637c85b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/cpu6502.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/cpu6502.vhd"
+sha256 = "b5a8aae334e04e2805013e07bc0d31881a4501036db8e72b85ccf71addf52dc0"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/data_oper.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/data_oper.vhd"
+sha256 = "0740700e1c9d3fa00b28353e980c7fa79b9068c60925e87c6520202cb7a86234"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/implied.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/implied.vhd"
+sha256 = "002c21bb82ee10959da9fca059ac5946ae0d40139931e2defcb212def8ee709f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/pkg_6502_decode.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/pkg_6502_decode.vhd"
+sha256 = "d24d4c39b70f7e0f520e3e2fc2b0f16a104046dd132c9ba4bfe6328e124220c9"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/pkg_6502_defs.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/pkg_6502_defs.vhd"
+sha256 = "03b21bc332040ad3e8fc73ba70c2d33ac90f19575efbff39624b5e53a5bf56a6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/pkg_6502_opcodes.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/pkg_6502_opcodes.vhd"
+sha256 = "a1f0fd20d64797ef15c4f2ad3e2ad57a487efc552bdeaa2e205fc2ee6ca7ecd4"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/proc_control.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/proc_control.vhd"
+sha256 = "56e0c098bc56b6dc9cc842c7c90290deb520b54c726aa0d3df44ed726a80c01a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/proc_core.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/proc_core.vhd"
+sha256 = "f96d3ee709c27b9db6f2f6ab1836534834239f7723e593d86850cdd0bab2ec8f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/proc_interrupt.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/proc_interrupt.vhd"
+sha256 = "8a8a59805d74ddf007557fb08616d3d21a0a8f950b5270aabd0890942f43092b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/proc_registers.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/proc_registers.vhd"
+sha256 = "759e3acd3aad3cf94d23fd7642c1f879865cd7b545bd82e1f44d80b2c10e3136"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/shifter.vhd"
+to = "vendor/gideon/fpga/6502n/vhdl_source/shifter.vhd"
+sha256 = "8dc7db7ea82e158dc8dc09537cb59869d1bafde615fbd50cc45bf7ce772739de"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/alu.vhd"
+to = "vendor/icepi/6502n/alu.vhd"
+sha256 = "8a830255040f2057005e0f0f156496ddbf9a8c4c3f32f7f959bba81d3fd49bfa"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/bit_cpx_cpy.vhd"
+to = "vendor/icepi/6502n/bit_cpx_cpy.vhd"
+sha256 = "125b357547a9ff984e52c2548b298b929411a319bae3abf583bdd4b526ce9415"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/data_oper.vhd"
+to = "vendor/icepi/6502n/data_oper.vhd"
+sha256 = "0ed392c086aa4882eb57e376b87d8dce07a9ae0191a153145e2021d3b40aa814"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/implied.vhd"
+to = "vendor/icepi/6502n/implied.vhd"
+sha256 = "27dc7bf6abbd2ebaf6011126fbd0034e29b100bc7bf9ec0337be2e0a636f8c70"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/pkg_6502_decode.vhd"
+to = "vendor/icepi/6502n/pkg_6502_decode.vhd"
+sha256 = "608098effed9aaa88acacc7c5efb55553cd087bd533e6372aaf6c56cb9b6c869"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/pkg_6502_defs.vhd"
+to = "vendor/icepi/6502n/pkg_6502_defs.vhd"
+sha256 = "7e41bd54442ea1b8ef1af02cc0dc6eb856afbb3443bf2a0e6e7aa83f51ae9b68"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/pkg_6502_opcodes.vhd"
+to = "vendor/icepi/6502n/pkg_6502_opcodes.vhd"
+sha256 = "52e5e416843b21c16365c897780756a5dd3a6e23a094cc93cda5acfac73776c2"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/proc_control.vhd"
+to = "vendor/icepi/6502n/proc_control.vhd"
+sha256 = "e8094cca2925d984918efa083de5c91e1ab4b1b85090a6117f1643d6961483fb"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/proc_core.vhd"
+to = "vendor/icepi/6502n/proc_core.vhd"
+sha256 = "051d88b5cb3ecfacdd32c66e6fb921a372921d63814c600696c8a3bd337731b6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/proc_interrupt.vhd"
+to = "vendor/icepi/6502n/proc_interrupt.vhd"
+sha256 = "1d2a3d945971cdbd73a9a9e08c5645c42008c35723c4cd1ed55bff474d0210aa"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/proc_registers.vhd"
+to = "vendor/icepi/6502n/proc_registers.vhd"
+sha256 = "2ceb809c84290a22c6a24fff369c923b7765476493ab19442cfe0998cfb268a7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6502n-gideon/variants/icepi/shifter.vhd"
+to = "vendor/icepi/6502n/shifter.vhd"
+sha256 = "436afc2d01f5c80d2fe74bda0cf37b8ce150756df0222ebc60343263af35413a"
+mode = "100644"
+
+[[source]]
+id = "cpus/cpu-6510-icepi"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/cpus/cpu-6510-icepi/cpu6510.v"
+to = "vendor/icepi/cpu6510.v"
+sha256 = "7f8c7c863c3cb9d205bcb8479ab6b14b98571987aa3fe535111de495ca5326ce"
+mode = "100644"
+
+[[source]]
+id = "cpus/cpu-t65"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/cpus/cpu-t65/T65.vhd"
+to = "vendor/icepi/T65/T65.vhd"
+sha256 = "2d0089eeceb22238ce494d019c9961603150bb8d7cba24b625523f6a0cbbe5dd"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-t65/T65_ALU.vhd"
+to = "vendor/icepi/T65/T65_ALU.vhd"
+sha256 = "78981177465d777e54bc0fed6e71542503ef7ee1cf6ff2965bd980417000acf7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-t65/T65_MCode.vhd"
+to = "vendor/icepi/T65/T65_MCode.vhd"
+sha256 = "baae03802d2a8b7392996667334cdc94df4e733bab418b6e05fc31441ff6ef07"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/cpus/cpu-t65/T65_Pack.vhd"
+to = "vendor/icepi/T65/T65_Pack.vhd"
+sha256 = "1d9b584832dba92d57e6510675791daa1ef737f349ebe145db1fe31c24675dfa"
+mode = "100644"
+
+[[source]]
+id = "drives-and-buses/bus-iec"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/drives-and-buses/bus-iec/iec_bus.v"
+to = "cores/common/iec_bus.v"
+sha256 = "0c6b38febbb806a59494b0c574b6263e28afd3384b34de63014c93e8579a5527"
+mode = "100644"
+
+[[source]]
+id = "drives-and-buses/drive-1541-gideon"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/c64u_drive_mem.vhd"
+to = "cores/c64u/gideon/c64u_drive_mem.vhd"
+sha256 = "9ee6e03d26de3f511a864c0d8f62219c92807e7f98345a5defb81db0e9dfb040"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/spike_filter.vhd"
+to = "cores/c64u/gideon/spike_filter.vhd"
+sha256 = "ab86ade5411c571a0105441f6994bf24d325bb5c4ce6b304001748dc2c9b1977"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/stepper.vhd"
+to = "cores/c64u/gideon/stepper.vhd"
+sha256 = "22c44d711f90513b97393c48e1615968cd6ea043e4048499b530d68c6d7a9c4d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/drive_l2.vhd"
+to = "cores/common/drive_l2.vhd"
+sha256 = "dfbbb03c14e67913690fb48ed596ee4a6553bd5e00d23f1036aba2ffa66c736e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/drive_mem.vhd"
+to = "cores/common/drive_mem.vhd"
+sha256 = "38fe8f158cf22f11ced1b80c548282eab6328debc49c784bcc0e5a1c46695bb9"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/drive_unit.vhd"
+to = "cores/common/drive_unit.vhd"
+sha256 = "6ea05d49a55db8e9e2d5ef63ba50132e7758f4438fe65971a50af9851bc9c825"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/bin2gcr.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/bin2gcr.vhd"
+sha256 = "5f0197954f27c9f493e143eeeb3095a3eb31a02e0a134620f4dbe3f74d5c961a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/c1541_drive.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/c1541_drive.vhd"
+sha256 = "3edb4c6815681de071995884ed3c69be3879ea7340b41ad05fba796f909c75e5"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/c1541_pkg.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/c1541_pkg.vhd"
+sha256 = "3c967d2f2bb77e481675357b47e2d1352977f35bb013a790f3c522e2ca6373d6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/c1541_timing.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/c1541_timing.vhd"
+sha256 = "bd7d19e56c22e9f06cf0c5050e05e619dea67913153f00ec8e1331a3c05f28e4"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/cpu_part_1541.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/cpu_part_1541.vhd"
+sha256 = "0644321c9cf1841a019bdc8cec332fac11e1ee428806845fdd0a647259579b1e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/drive_registers.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/drive_registers.vhd"
+sha256 = "c760db490e866e6919038596cfb2defa54e1fb80c7595e8b5fd3f97aace54a63"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/floppy.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/floppy.vhd"
+sha256 = "ea150194af6721b28f13f4a304ec2780d8a2a7c804673be5f9e241c3a63a497a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/floppy_mem.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/floppy_mem.vhd"
+sha256 = "494711f64c07a96b676d947710cfe9b3d9c745917e376477fc7a12e36c3f08d3"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/floppy_param_mem.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/floppy_param_mem.vhd"
+sha256 = "e38ca8fcf135af6e8c116ccf20c2ae7c342401664cd488f7ac312bf27d5a5ded"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/floppy_sound.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/floppy_sound.vhd"
+sha256 = "d246202274fce9077e2a0daae39f4ed33483130c0ec2aab4ffb6b10a9506bd1c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/floppy_stream.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/floppy_stream.vhd"
+sha256 = "76c102153e3489e1b93c6c2284eada7056b672685176bed7c058a1ad0cd472e3"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/gcr2bin.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/gcr2bin.vhd"
+sha256 = "2caf3ed16522a220120be7cb87eac1a84f86ba4e717c27545243a6a20de381eb"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-gideon/gcr_codec.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/gcr_codec.vhd"
+sha256 = "5ce6afd8e62ac723d88f28f938813d3307da6575112d2d3a3465d57051d4b250"
+mode = "100644"
+
+[[source]]
+id = "drives-and-buses/drive-1541-icepi"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-icepi/c64_c1541.v"
+to = "vendor/icepi/c64_c1541.v"
+sha256 = "e1bd45311351019159a2b74df00f5fce9736c08ad3da04893ab91caf9d521a10"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-icepi/c1541_drv.v"
+to = "vendor/icepi/c64_c1541/c1541_drv.v"
+sha256 = "9e913ccc7c85529f100e7175eef677de91d2553e05c49d4ba983a1a8f98ad30b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-icepi/c1541_gcr.v"
+to = "vendor/icepi/c64_c1541/c1541_gcr.v"
+sha256 = "9a61f0471ee2505503e05576aa93834adffb9976f9749f06f1a0f141f4a0721a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-icepi/c1541_logic.v"
+to = "vendor/icepi/c64_c1541/c1541_logic.v"
+sha256 = "e6f5162fd3f95b8cf1bcb89cbc063d62a0f6207c27113855665300593babeb9e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-icepi/c1541_track.v"
+to = "vendor/icepi/c64_c1541/c1541_track.v"
+sha256 = "6b7260222a7a2289770e097d5966406f1f93c9d1b1acaa22e81e4a145565abfa"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-icepi/iecdrv_ram.v"
+to = "vendor/icepi/c64_c1541/iecdrv_ram.v"
+sha256 = "8886727023b97bcdaeb930645895f48f75b8c5c08da2810740c572bdac285ea7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-icepi/iecdrv_rom.v"
+to = "vendor/icepi/c64_c1541/iecdrv_rom.v"
+sha256 = "231165811ea85a8caccbf350b757abd23f709f0187e73ea1c4b0ed7b20e18f4b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-1541-icepi/mem/start_sectors.mem"
+to = "vendor/icepi/c64_c1541/mem/start_sectors.mem"
+sha256 = "093b473c2eb6548f442a6b78240dd28796d916f1cc3da7e27e2b4d5912c23fb7"
+mode = "100644"
+
+[[source]]
+id = "drives-and-buses/drive-leds-map"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/drives-and-buses/drive-leds-map/drive_leds_map.v"
+to = "cores/c1541/drive_leds_map.v"
+sha256 = "13b99bcd1b4bc562d48a5905d6d61af312c0ae4d366e233f793585700214f5f3"
+mode = "100644"
+
+[[source]]
+id = "host-platform/av-port"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/av-port/av_guard.v"
+to = "cores/common/av_guard.v"
+sha256 = "0ef63866be89af9fc5ee93b04760462b39e80c71d31899d286e9eee9d7d85107"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/av-port/av_port.v"
+to = "cores/common/av_port.v"
+sha256 = "e11140222beb2e6ed3eacec561fc3a2ecd959ead2ebfc376a8f7c3c824c49981"
+mode = "100644"
+
+[[source]]
+id = "host-platform/gideon-command-interface"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-command-interface/command_if_pkg.vhd"
+to = "vendor/gideon/fpga/io/command_interface/vhdl_source/command_if_pkg.vhd"
+sha256 = "cda3814335e04666d693d48780d09bac1a82cb5ca9e07a8e837e703c54f6881b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-command-interface/command_interface.vhd"
+to = "vendor/gideon/fpga/io/command_interface/vhdl_source/command_interface.vhd"
+sha256 = "5d8272db81b817169a8ebe1d0e101df0bc93a0576a618f07cf504f669aed01e5"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-command-interface/command_protocol.vhd"
+to = "vendor/gideon/fpga/io/command_interface/vhdl_source/command_protocol.vhd"
+sha256 = "9ca991ffe32ce1887552bcefb5c347baa075555b80c69e778ba4bc57288499f9"
+mode = "100644"
+
+[[source]]
+id = "host-platform/gideon-ethernet-rmii"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ethernet-rmii/crc32.vhd"
+to = "vendor/gideon/fpga/io/rmii/vhdl_source/crc32.vhd"
+sha256 = "f1baeaf270d47fd0d62755b71e4308dcf73e23aff56514ea04525ef74ff374ff"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ethernet-rmii/eth_filter.vhd"
+to = "vendor/gideon/fpga/io/rmii/vhdl_source/eth_filter.vhd"
+sha256 = "19e6a4554d66703db3ea4624bddc4c590a9b47f1577b0734b2123695819ca95e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ethernet-rmii/eth_transmit.vhd"
+to = "vendor/gideon/fpga/io/rmii/vhdl_source/eth_transmit.vhd"
+sha256 = "8bb886336f5391cb3578065d995d9dfb0c5c6e1f4fba9391bc9e9e8b4ad58b02"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ethernet-rmii/ethernet_interface.vhd"
+to = "vendor/gideon/fpga/io/rmii/vhdl_source/ethernet_interface.vhd"
+sha256 = "bf06b54e290a16b469f13aee3409994211e7ed08fa72ad92805ad4c8ec0fc09a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ethernet-rmii/rmii_transceiver.vhd"
+to = "vendor/gideon/fpga/io/rmii/vhdl_source/rmii_transceiver.vhd"
+sha256 = "906a51b80963393081cb3c921ab3698b130fab4b2d5f5bb35317a3f159b575e8"
+mode = "100644"
+
+[[source]]
+id = "host-platform/gideon-io-misc"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/itu.vhd"
+to = "vendor/gideon/fpga/io/itu/vhdl_source/itu.vhd"
+sha256 = "ef822f1739f9241baa134777fe164968b92c84a951129135b8f4a9c27990310c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/itu_pkg.vhd"
+to = "vendor/gideon/fpga/io/itu/vhdl_source/itu_pkg.vhd"
+sha256 = "1181d0ceb670040f0ab7914e74664f1ebbcc9f4d60017d907c7ad1a5c49b3fb7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/noise_generator.vhd"
+to = "vendor/gideon/fpga/io/sigma_delta_dac/vhdl_source/noise_generator.vhd"
+sha256 = "456817b57aaccea8c6a27bb2e508ea662e884fece8154cfb43ae3de4fbad4434"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/spi.vhd"
+to = "vendor/gideon/fpga/io/spi/vhdl_source/spi.vhd"
+sha256 = "e4c982d29d7a8a3737d8b071b55f8d21abd66341256d7de11793c0ede3df7cec"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/spi_peripheral_io.vhd"
+to = "vendor/gideon/fpga/io/spi/vhdl_source/spi_peripheral_io.vhd"
+sha256 = "1f54346820b933f0e220592aea8a0e26c4369eedcfe320bcc963b5d9ff1db5fd"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/rx.vhd"
+to = "vendor/gideon/fpga/io/uart_lite/vhdl_source/rx.vhd"
+sha256 = "cb937e48940791ead17ce3f2c5263e6ea57f5ed19fe367c88854547e86627b52"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/rx_dma.vhd"
+to = "vendor/gideon/fpga/io/uart_lite/vhdl_source/rx_dma.vhd"
+sha256 = "ffc9abe910687b177f35e54810ecb4057573425768133b5c0ea2977ac16477dd"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/slip_decoder.vhd"
+to = "vendor/gideon/fpga/io/uart_lite/vhdl_source/slip_decoder.vhd"
+sha256 = "9fd6e79e039c9026f62a1db73f81377650f890fede7149639dde679ee518f35c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/slip_encoder.vhd"
+to = "vendor/gideon/fpga/io/uart_lite/vhdl_source/slip_encoder.vhd"
+sha256 = "b2bcbf0f5d6772410ec92d6e72437676ac4eea2edb5ecf639060794035ed4558"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/tx.vhd"
+to = "vendor/gideon/fpga/io/uart_lite/vhdl_source/tx.vhd"
+sha256 = "1089c2e707c6c3e50bf03e91a1d63788f0d35f541e741e1edb4014d089f6b764"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/tx_dma.vhd"
+to = "vendor/gideon/fpga/io/uart_lite/vhdl_source/tx_dma.vhd"
+sha256 = "3280b7534ad8970c5d7eafc01eaf7850487845d99fce198df61de24e975cd92a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/uart_dma.vhd"
+to = "vendor/gideon/fpga/io/uart_lite/vhdl_source/uart_dma.vhd"
+sha256 = "ed68a996b3cfee9ae251db2cd9aa0038a8db9aa6c3a57b286c78092ea49dfdce"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-io-misc/uart_peripheral_io.vhd"
+to = "vendor/gideon/fpga/io/uart_lite/vhdl_source/uart_peripheral_io.vhd"
+sha256 = "221cc26090fa2b037c8a545d21030a3b26df722ffeaa547b3f72383e8cbc3e71"
+mode = "100644"
+
+[[source]]
+id = "host-platform/gideon-ip-library"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/align_read_to_bram.vhd"
+to = "vendor/gideon/fpga/altera/align_read_to_bram.vhd"
+sha256 = "960d9a0371e6dd86c858773abefc41bd4bc275b7d5e9684600da951c2356ea89"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/distributed_stack.vhd"
+to = "vendor/gideon/fpga/altera/distributed_stack.vhd"
+sha256 = "7bd827b5eb21d820f789c50477da1074de917da83c6c7422f1e726c7fed74953"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/u2p_io.vhd"
+to = "vendor/gideon/fpga/altera/u2p_io.vhd"
+sha256 = "46c0c2e8c4c35b13a351ad42f47856411c61a40d0060adb4a77cc4f76666972c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/async_fifo_ft.vhd"
+to = "vendor/gideon/fpga/ip/async_fifo/vhdl_source/async_fifo_ft.vhd"
+sha256 = "d2091e565f30d6bb47c42e16c222857b4a24981a038d459c1e3aa0bec33d3bcc"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/gray_code_pkg.vhd"
+to = "vendor/gideon/fpga/ip/async_fifo/vhdl_source/gray_code_pkg.vhd"
+sha256 = "5684d287c17985bf988de9d6f564c08aa8320439a4cfd574fdf9c4368da0ac44"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/endianness_pkg.vhd"
+to = "vendor/gideon/fpga/ip/busses/vhdl_source/endianness_pkg.vhd"
+sha256 = "ea4b857f12317ab64300ebda1d8979689b82a090caef38332bfca22db387f67e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/io_bus_bridge2.vhd"
+to = "vendor/gideon/fpga/ip/busses/vhdl_source/io_bus_bridge2.vhd"
+sha256 = "26a8ed5698c6eda84a52b12d63969818bc218cd9e9bdbafc86e4e72982407542"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/io_bus_pkg.vhd"
+to = "vendor/gideon/fpga/ip/busses/vhdl_source/io_bus_pkg.vhd"
+sha256 = "6e4bf2ea5fe65fad792d93b060482694420c6b7429448d7699f0bc8763f741f0"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/io_bus_splitter.vhd"
+to = "vendor/gideon/fpga/ip/busses/vhdl_source/io_bus_splitter.vhd"
+sha256 = "0c6a9341ed61b2991d97df6e9a4403f90bb24ca3ad2dbf673e0af8a0ba23a65d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/mem_bus_arbiter_pri.vhd"
+to = "vendor/gideon/fpga/ip/busses/vhdl_source/mem_bus_arbiter_pri.vhd"
+sha256 = "ba27b6755c68d4fdc1950c899065b6fa1c866e99a4305d3cec79b7e648f8c625"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/mem_bus_arbiter_pri_32.vhd"
+to = "vendor/gideon/fpga/ip/busses/vhdl_source/mem_bus_arbiter_pri_32.vhd"
+sha256 = "0b465538605a598c4c600fdea17561df55fd1070ae61cf43d7ad7f1d545bd55f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/mem_bus_pkg.vhd"
+to = "vendor/gideon/fpga/ip/busses/vhdl_source/mem_bus_pkg.vhd"
+sha256 = "ea14cbb24ef6d4a230e6d5847125407b9cf0904a1a7db5f0a4fb1d0cd8460e8c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/mem_to_mem32.vhd"
+to = "vendor/gideon/fpga/ip/busses/vhdl_source/mem_to_mem32.vhd"
+sha256 = "617a1240e50541a3e0ce4995a92baa047892733f9dbdcb36a901a85ee78f7fc6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/slot_bus_pkg.vhd"
+to = "vendor/gideon/fpga/ip/busses/vhdl_source/slot_bus_pkg.vhd"
+sha256 = "dc7288394ccdcb10531a467af8e06668ac82b2217a70ac8eaf439d5b3cbe723e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/fractional_div.vhd"
+to = "vendor/gideon/fpga/ip/clock/vhdl_source/fractional_div.vhd"
+sha256 = "ac51eeafdd2c2008428672ca194067112702d877a36248a90aa7250d592aacef"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/block_bus_pkg.vhd"
+to = "vendor/gideon/fpga/ip/free_queue/vhdl_source/block_bus_pkg.vhd"
+sha256 = "0ee20ec281e956fbb5ab24680fc4903a2354f65e64ed6092d53918e18b77118b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/free_queue.vhd"
+to = "vendor/gideon/fpga/ip/free_queue/vhdl_source/free_queue.vhd"
+sha256 = "4a749bd0d7dd6e3f30aadc3cf596a4e0342600c8dbf27e648408e00e9a78e20c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/dpram.vhd"
+to = "vendor/gideon/fpga/ip/memory/vhdl_source/dpram.vhd"
+sha256 = "3f48e10b958c9f1464d6c569d2df12d3576ebe3f4ea5923e49b1f54b57eaecd6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/dpram_8x16.vhd"
+to = "vendor/gideon/fpga/ip/memory/vhdl_source/dpram_8x16.vhd"
+sha256 = "e67343598af053ce68c0919a5248c237c2497c3e560269dda0bf3166f33c8b6a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/dpram_8x32.vhd"
+to = "vendor/gideon/fpga/ip/memory/vhdl_source/dpram_8x32.vhd"
+sha256 = "a9768e6a5a958000508b2ae1cdb057afc88a49287abcddd9e29a1dbf435e3489"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/pseudo_dpram_8x32.vhd"
+to = "vendor/gideon/fpga/ip/memory/vhdl_source/pseudo_dpram_8x32.vhd"
+sha256 = "e850d90b3cba8afd6161481bb56c3f01a9ce705c3baa492dfb449ba61afd6d49"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/spram.vhd"
+to = "vendor/gideon/fpga/ip/memory/vhdl_source/spram.vhd"
+sha256 = "eefc1a32675bd953368b4d497d5e3bddb8258d40942f08b056c651f3f5bee907"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/srl_fifo-xilinx.vhd"
+to = "vendor/gideon/fpga/ip/srl_fifo/vhdl_source/srl_fifo-xilinx.vhd"
+sha256 = "8081131305c7e14537fcb75ce3d0ea71bdf569404c4587036456d7661c8b092e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/sync_fifo.vhd"
+to = "vendor/gideon/fpga/ip/sync_fifo/vhdl_source/sync_fifo.vhd"
+sha256 = "f04dc18f06ff49ee09275935db6f2695a857e83194285d930dd1eecf1f800bf6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/level_synchronizer.vhd"
+to = "vendor/gideon/fpga/ip/synchroniser/vhdl_source/level_synchronizer.vhd"
+sha256 = "c644f29431f1860addbcc4307ec7c45862bf6c553c771a4fb930c3569ef3c250"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/pulse_synchronizer.vhd"
+to = "vendor/gideon/fpga/ip/synchroniser/vhdl_source/pulse_synchronizer.vhd"
+sha256 = "8b0847ad021483039763179b3d0d49d0740af8a20acfec725be2fd239fc465eb"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-ip-library/synchronizer_gzw.vhd"
+to = "vendor/gideon/fpga/ip/synchroniser/vhdl_source/synchronizer_gzw.vhd"
+sha256 = "d0118ab3768f49acb5ae0a90f5e059b3b9a5efe6fcd52f4609ddd833acff2078"
+mode = "100644"
+
+[[source]]
+id = "host-platform/gideon-nano-cpu"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-nano-cpu/nano.vhd"
+to = "vendor/gideon/fpga/ip/nano_cpu/vhdl_source/nano.vhd"
+sha256 = "87018a91c24acd5320a332bfc35e468eb97bc6ecf1db54c44f5298a71050446d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-nano-cpu/nano_alu.vhd"
+to = "vendor/gideon/fpga/ip/nano_cpu/vhdl_source/nano_alu.vhd"
+sha256 = "e06f2dfae07bdb2f1bb559ab24a63a75a89aaf5655ed17f5ab2feb8a103111af"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-nano-cpu/nano_cpu.vhd"
+to = "vendor/gideon/fpga/ip/nano_cpu/vhdl_source/nano_cpu.vhd"
+sha256 = "c82f460dabe9e61482f93eeb588b097df5385b4afc148a69164d538a4c6c0143"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-nano-cpu/nano_cpu_pkg.vhd"
+to = "vendor/gideon/fpga/ip/nano_cpu/vhdl_source/nano_cpu_pkg.vhd"
+sha256 = "ff415a4152d31101fdfd78810d103272b0e3c0377886fc50a9515e9a70da9af7"
+mode = "100644"
+
+[[source]]
+id = "host-platform/gideon-rvlite-cpu"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/alu_branch.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/alu_branch.vhd"
+sha256 = "0ec024b5e017775f2db96e669062c6769beb00b2ce984471829c090c21a1a0a0"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/alu_logical.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/alu_logical.vhd"
+sha256 = "50cbf6f9a4c7292bce6149e4fb560b8c5d8221fda0103b0ffcb4db56b1f13b34"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/alu_pkg.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/alu_pkg.vhd"
+sha256 = "5cb638b9fa00abd1f65b9166b71c341757f069b6d9877fa999146049864c021c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/bootrom_8k.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/bootrom_8k.vhd"
+sha256 = "a4cce0350d93304b72213afde6998200000049662c68b430304362f3a03f3f4b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/bus_converter.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/bus_converter.vhd"
+sha256 = "53b97d21e6d18995d0bc18a482d593f276d0f475738a290cfd7efcf8448182e4"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/core.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/core.vhd"
+sha256 = "a632508b990fd3a4e0a0df7217b496ac6d5e0349ae3f8eb66ab917bc3c3e022f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/core_pkg.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/core_pkg.vhd"
+sha256 = "fcc262a5bc17a49941d97e814e6079cd6a5ae48c3db93425a674fdfc063b7ee4"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/csr.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/csr.vhd"
+sha256 = "9d0b54fe421d5130ccda99abc4c541a11d86293906b2769fe975bf1b7659c5f5"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/decode.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/decode.vhd"
+sha256 = "0b9c22fcef9fe12af83c038387b0b6a2b107213b95e83c59398e46adc7d33360"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/decode_comb.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/decode_comb.vhd"
+sha256 = "c857579c9c22e4dde08b74566e5e9e08cd44f2ec02de1e2d39e628aa701c2661"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/dsram.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/dsram.vhd"
+sha256 = "0bd8f9206ad92228ba098c565ce9ad0a7cdc82252a0bb5029f3978bdc4e54d3a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/execute.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/execute.vhd"
+sha256 = "3f65ec2e51ba8d589b2a76642ea21b796aec2a04aee525ffc417944e2000f749"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/fetch.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/fetch.vhd"
+sha256 = "4b3cc9efac812ea5f39c12b0b93472ef0da7c18d19c2590bedaa46e015e9ac1a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/gprf.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/gprf.vhd"
+sha256 = "fbca0b4a4035200227640dd3e1e9bc5248f7169fc77dad93975666d2e98279c1"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/icache.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/icache.vhd"
+sha256 = "e819d47551c45949a8c40f3f31f67ae3a75c5a91eec43fd44f386c8fa8c11a40"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/multiply.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/multiply.vhd"
+sha256 = "1f2b0c8da9c1e02c7576c6dbea632cc6be7101721bd581a90aae11bc7d98e1d6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-rvlite-cpu/writeback.vhd"
+to = "vendor/gideon/fpga/cpu_unit/rvlite/vhdl_source/writeback.vhd"
+sha256 = "a5798d44022afa48626b290557b53ea6764509e464cfe39fea3cc32c573d111e"
+mode = "100644"
+
+[[source]]
+id = "host-platform/gideon-usb2-host"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/bridge_to_mem_ctrl.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/bridge_to_mem_ctrl.vhd"
+sha256 = "68bbaf21d4761c13039ff16c660842e4024f32fcd85809bbb32dd1903a1da6c3"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/data_crc.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/data_crc.vhd"
+sha256 = "9aaecd0614f8399b7c96778d60359a1cbb662553bcc8fa64e368801a9accdde6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/host_sequencer.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/host_sequencer.vhd"
+sha256 = "e9b008f16eac885ad2ac2f13a12a4a55547eb0ea8f2280381b4ca1777fdb0ee9"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/mem_addr_counter.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/mem_addr_counter.vhd"
+sha256 = "6bcdf113375f9b76da32b0c4cd806f2a201b88ae6307ab9a902c40ab03f374a7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/mem_remain_counter.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/mem_remain_counter.vhd"
+sha256 = "b39906d66b58bb982d75efe8f7c3e588eced8dcb41e6beee6de6d9144c627b88"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/nano_minimal_io.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/nano_minimal_io.vhd"
+sha256 = "6cb4ae85e4d8f61e386a8d03e5efa2204ae484b99995f60c3ce2c8e12f2565c8"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/timer.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/timer.vhd"
+sha256 = "30d54388b9f26d859b48a9473c62f849767129a82f545b53b1f3ecbf4d03d355"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/token_crc.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/token_crc.vhd"
+sha256 = "1fd4190cab6e61c03fc10155c2dcc34679c684a1aec91bda4bdfc53b43f058b8"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/token_crc_19.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/token_crc_19.vhd"
+sha256 = "94785eda20890fc1db5e1f32fcb4db8f6fa1dc37f2c371393d5e9e968150274a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/token_crc_check.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/token_crc_check.vhd"
+sha256 = "5d37aa22ba2b2a53c45fce051d7aaf4ed3afff8d219919363a6be510b06fc732"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/ulpi_bus.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/ulpi_bus.vhd"
+sha256 = "00c423be6a29d7345bcca2211bba4e9a2f6f7a372ae2c9a27d3f06b64691168d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/ulpi_rx.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/ulpi_rx.vhd"
+sha256 = "477b67c039c1615a4042c0809d7a9992bdd4fbe4847a500419f6266a1bb214e4"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/ulpi_tx.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/ulpi_tx.vhd"
+sha256 = "cc5590cbf40b086f0eaaa3e734ca3ca3201a47c64f8fad2aba20283c99b17b7b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/usb_cmd_nano.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/usb_cmd_nano.vhd"
+sha256 = "c6dac5b7fbabb206f7bbd009a358bdf764cdd2a41efbe192dbadbf8e2721628a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/usb_cmd_pkg.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/usb_cmd_pkg.vhd"
+sha256 = "1fb6140524f93719d93cad1ddf304413df1e21a0241a26acf417546cff721b51"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/usb_debug.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/usb_debug.vhd"
+sha256 = "ce33e8dc07fe8c05f0dd3905edf3df919c1163bea9ce4ffcc76f6b9c6845fb26"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/usb_host_interface.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/usb_host_interface.vhd"
+sha256 = "356429c4d4a7e7d45eef70cef0d84796a9094fff1423128989fd2a3024b607ea"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/usb_host_nano.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/usb_host_nano.vhd"
+sha256 = "e6661e96565ef05464d3ac40f55941c4ba4e6eada4d6550734f68adc7cc02850"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/usb_memory_ctrl.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/usb_memory_ctrl.vhd"
+sha256 = "0c7dff81d6532a3596c9d93f0f86e21eeccc91181ccca0c83bd08abac24c92b7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/gideon-usb2-host/usb_pkg.vhd"
+to = "vendor/gideon/fpga/io/usb2/vhdl_source/usb_pkg.vhd"
+sha256 = "8dcbfb565f9887768af26f3d8c3c431c3fdd103dec50d1bc6128b16d36f34398"
+mode = "100644"
+
+[[source]]
+id = "host-platform/hdmi-hdl-util"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/hdmi-hdl-util/audio_clock_regeneration_packet.sv"
+to = "vendor/icepi/hdmi/audio_clock_regeneration_packet.sv"
+sha256 = "d71d63bd21499484b5008d1f73ffd437e811fabe317bc860761ce7cf81546b56"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/hdmi-hdl-util/audio_info_frame.sv"
+to = "vendor/icepi/hdmi/audio_info_frame.sv"
+sha256 = "01e162c88b0dfcbdfa18ca1e28f3f88f576207ab2a48d29eaa6d4917e3284af7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/hdmi-hdl-util/audio_sample_packet.sv"
+to = "vendor/icepi/hdmi/audio_sample_packet.sv"
+sha256 = "b78d33dcebeaeb6c37a145012619bdf9b438f11f435e299f2165e56ab6aabd0f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/hdmi-hdl-util/auxiliary_video_information_info_frame.sv"
+to = "vendor/icepi/hdmi/auxiliary_video_information_info_frame.sv"
+sha256 = "20db6acbc6829c935df3c26c30d712f04510c5b83fbee478b2882fe3c4de1233"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/hdmi-hdl-util/hdmi.v"
+to = "vendor/icepi/hdmi/hdmi.v"
+sha256 = "04d5e87e82b6be3b603e056f90289969a0e2c35752508163cfd84e2129ec89a4"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/hdmi-hdl-util/packet_assembler.sv"
+to = "vendor/icepi/hdmi/packet_assembler.sv"
+sha256 = "01a4cbf7262f5b3ab2509275ba631d5f6ba84e005cdb2a93ba100c2650710e0d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/hdmi-hdl-util/packet_picker.sv"
+to = "vendor/icepi/hdmi/packet_picker.sv"
+sha256 = "ac45c91017566f2a275afcb288a4efe11ca936fc1cb3027815d23e16360d6822"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/hdmi-hdl-util/source_product_description_info_frame.sv"
+to = "vendor/icepi/hdmi/source_product_description_info_frame.sv"
+sha256 = "cc63c302d19788e008d7c0c8c6c06e968fda79aa10d1e5b8098d948e8ba611dc"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/hdmi-hdl-util/tmds_channel.sv"
+to = "vendor/icepi/hdmi/tmds_channel.sv"
+sha256 = "9f4a30652ccc7139576685b03689682ef5658a8511e9e2f701152f602754c62e"
+mode = "100644"
+
+[[source]]
+id = "host-platform/ip-cdc"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/ip-cdc/cdc_handshake.v"
+to = "vendor/icepi/cdc/cdc_handshake.v"
+sha256 = "93fa5d01ba8ba9e27c20c579591a05e55d946e389c6de0770e2d76e2cc66666f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/ip-cdc/cdc_pulse.v"
+to = "vendor/icepi/cdc/cdc_pulse.v"
+sha256 = "ace64c132d2f8c271a9a21d39aab21a44f83953599c8a2139572b5e1954baa08"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/ip-cdc/cdc_sync.v"
+to = "vendor/icepi/cdc/cdc_sync.v"
+sha256 = "4bc02f03167f919689aab11e4cdd74e482a09624e1e5020b8978d786c11f44cd"
+mode = "100644"
+
+[[source]]
+id = "host-platform/vivado-build-lib"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/host-platform/vivado-build-lib/tools/vivado_lib.tcl"
+to = "tools/vivado_lib.tcl"
+sha256 = "c263cc324a490d5a09269064db2c88344a1a56dce2ec063293158f97eae7a555"
+mode = "100644"
+
+[[source]]
+id = "io-chips/io-redip-cia-via"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/c64_redip_cia.v"
+to = "vendor/icepi/c64_redip_cia.v"
+sha256 = "57792c21986d2a43096f2d159a73deb6e13e5fd455cceb0369da8e6ef5d1229e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/cia_core.sv"
+to = "vendor/icepi/c64_redip_cia/cia_core.sv"
+sha256 = "76c808c63e4a9e6469e0b1af76efe0edd542f49c4d4d4cf853533e47192cfb1f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/CIA/bcd_add.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/CIA/bcd_add.sv"
+sha256 = "f9a9fad7cc2043ad57a0b6b58a9a46fefb1a044d4f5f09dee8d636e051c144af"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/CIA/bcd_update.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/CIA/bcd_update.sv"
+sha256 = "27980225b55634d0d5a7ab69e1008b31abaffc5ef9f613cea1ec5f1d854e55ea"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/CIA/cia_control.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/CIA/cia_control.sv"
+sha256 = "a17d4b374ce86a95181c6d6694bd04e29b4595cab4aeb77155bd6e5bb9394691"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/CIA/cia_edgedet.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/CIA/cia_edgedet.sv"
+sha256 = "00a0e9c7ad8d6b3b7bae75c8866db217ec58f396d89de4ca106f0053e33c911d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/CIA/cia_interrupt.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/CIA/cia_interrupt.sv"
+sha256 = "2cfe3b195399121451d48f8fef7a6329125be5e3f7384add2a83f4cd2bbd8755"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/CIA/cia_pkg.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/CIA/cia_pkg.sv"
+sha256 = "80a064be421ea91722c68437a56783074cfa01403735394b41ce0919735ea61c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/CIA/cia_ports.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/CIA/cia_ports.sv"
+sha256 = "2a83079ab2e091cfe58ce93eb628aa4583b710eca24430e414d38559e97fcbc9"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/CIA/cia_serial.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/CIA/cia_serial.sv"
+sha256 = "60d51c2d1a851f78eaa9ddac56a21b1a95a65c61e875a28e2faf0bf42aa56b61"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/CIA/cia_timer.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/CIA/cia_timer.sv"
+sha256 = "1c1f5aaa4870c49114c5bd424d417c4afb498bcab46c5ff00c8c3101760e0a30"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/CIA/cia_tod.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/CIA/cia_tod.sv"
+sha256 = "cd8bd3b318f9d0b7f9f8cc7ca10251d4cfdd81a8f8609e0c03e6b13b727d98af"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/VIA/via_control.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/VIA/via_control.sv"
+sha256 = "0938ee4e7ead6ec868b561bb62f97a8649c2a7a1bb69def3db2b45c3489933e6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/VIA/via_edgedet.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/VIA/via_edgedet.sv"
+sha256 = "15c4196e3cdeb08d28a65e1966287318ce08a71af2e440cffec4e010717915dc"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/VIA/via_interrupt.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/VIA/via_interrupt.sv"
+sha256 = "82e9839e9fa4930b8aa97ef6ef8c35fd3b5c6aec7437e67b333c7e00d3798567"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/VIA/via_pkg.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/VIA/via_pkg.sv"
+sha256 = "fa89eed93c0b8fbb3078049bc1b77da7263714188bffc45fdaeaaf4c4c688de9"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/VIA/via_ports.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/VIA/via_ports.sv"
+sha256 = "5a1888647de7949c9f72862e044bdf025cb05385b658fd485392dc71809dd76d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/VIA/via_serial.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/VIA/via_serial.sv"
+sha256 = "c9f341409c19b39ef90af526458390ecfa84ed904e40b72effb6e6376b49107e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/reDIP-CIA/gateware/VIA/via_timers.sv"
+to = "vendor/icepi/c64_redip_cia/reDIP-CIA/gateware/VIA/via_timers.sv"
+sha256 = "24e64d68cb6edeedc159e91eb4e0e68b677126386de291466b11cd061c56b08f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/via_core.sv"
+to = "vendor/icepi/c64_redip_cia/via_core.sv"
+sha256 = "042e1056dcf6eaf7269bb150aa2b3b79c7c06cbed63281e6e0da19cceecbaec6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-redip-cia-via/c64_redip_via.v"
+to = "vendor/icepi/c64_redip_via.v"
+sha256 = "e54d78e64faa86aa0f32903da621395a32e525cdbdf0e829428f3e982dd64af1"
+mode = "100644"
+
+[[source]]
+id = "io-chips/io-usb-hid-host"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/io-chips/io-usb-hid-host/rom/usb_hid_host_rom.mem"
+to = "vendor/icepi/usb_hid_host/rom/usb_hid_host_rom.mem"
+sha256 = "7a8328e854fb5e308229c2fc991c211a69a4392c5518943f2b75cbcb771f9546"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-usb-hid-host/rtl/usb_hid_host.v"
+to = "vendor/icepi/usb_hid_host/rtl/usb_hid_host.v"
+sha256 = "e5b862c5139df33d8a1e173cb74365debbfb07a26db8fd305733e60913e8db27"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-usb-hid-host/rtl/usb_hid_host_dual_rom.v"
+to = "vendor/icepi/usb_hid_host/rtl/usb_hid_host_dual_rom.v"
+sha256 = "1319ea2c09d14938d7a24b850ec4702991d2cd0f4272cc306fc4f0617d6c4c52"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-usb-hid-host/rtl/usb_hid_host_rom.v"
+to = "vendor/icepi/usb_hid_host/rtl/usb_hid_host_rom.v"
+sha256 = "05b535a0f9e67961f29a5b5951d4188c5bc4d182d7c1bb8b4dc4cc27fd4a1734"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-usb-hid-host/usb_hid_host_dual.v"
+to = "vendor/icepi/usb_hid_host_dual.v"
+sha256 = "c05a55e20b7474f56264721fce026457aa1b621aa73bd3e7141b4c3a47c88830"
+mode = "100644"
+
+[[source]]
+id = "io-chips/io-via6522"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/io-chips/io-via6522/gideon/via6522.vhd"
+to = "vendor/gideon/fpga/1541/vhdl_source/via6522.vhd"
+sha256 = "6c024a6e428016779020d9fdc64562595cd0ed507f43c5db7aa1934f89eea93d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/io-chips/io-via6522/iecdrv_via6522.vhd"
+to = "vendor/icepi/c64_c1541/iecdrv_via6522.vhd"
+sha256 = "d1fc34143f1348580c67b8c9174ab5b94e5187a00e028f1acb74b875827dc97d"
+mode = "100644"
+
+[[source]]
+id = "io-chips/io-wd177x"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/io-chips/io-wd177x/wd177x.vhd"
+to = "cores/c64u/gideon/wd177x.vhd"
+sha256 = "c29db4a793bcca7e7c1da82a11fe3658a1a7803749228f146ca71ffafcdb71f2"
+mode = "100644"
+
+[[source]]
+id = "memory-and-mappers/c64-cartridge-port"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/memory-and-mappers/c64-cartridge-port/c64_action_replay_pla.v"
+to = "vendor/icepi/c64_action_replay/c64_action_replay_pla.v"
+sha256 = "7638ff5d5350a60ce0d4311672d041a3edc98e15f93895e6b900fae49dc0de8b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/memory-and-mappers/c64-cartridge-port/c64_cartridge.v"
+to = "vendor/icepi/c64_cartridge.v"
+sha256 = "51377822b4bb38b2c703b79271704a44ca39df019dfb0744add7934c330e1f19"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/memory-and-mappers/c64-cartridge-port/c64_eeprom_93c86.v"
+to = "vendor/icepi/c64_eeprom_93c86.v"
+sha256 = "de9ecb59d185b953f9ec6bed09c5dbd5240210aae2d6678d1100d92f3fcd045c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/memory-and-mappers/c64-cartridge-port/c64_flash_amd.v"
+to = "vendor/icepi/c64_flash_amd.v"
+sha256 = "4a57108c6ca12a439270423ac86477711c52f659bfb17c7c931373cacadf9eff"
+mode = "100644"
+
+[[source]]
+id = "memory-and-mappers/c64-reu"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/memory-and-mappers/c64-reu/c64_reu.v"
+to = "vendor/icepi/c64_reu.v"
+sha256 = "aa716ccbf829e946272ea4f97e000d0aeaf111a395e89b3fb1beae292ae4482f"
+mode = "100644"
+
+[[source]]
+id = "reference-machines/c64u"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/c64u_cw.vh"
+to = "cores/c64u/c64u_cw.vh"
+sha256 = "b5a7cb3078c628b83719d6b26a1a69823d54f85a5dcee9da948e6f1b5e4e7165"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/c64u_io.v"
+to = "cores/c64u/c64u_io.v"
+sha256 = "414b9a19cb8dd33fd67ce5d0ba993a7291f571ed323919cf321147915f243623"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/c64u_sys.v"
+to = "cores/c64u/c64u_sys.v"
+sha256 = "aaa6244e19b5cc6db6e52e30df7a52907af063c8dfa16c37f45948e9ae2b4ef4"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/gideon/c2n_playback_io.vhd"
+to = "cores/c64u/gideon/c2n_playback_io.vhd"
+sha256 = "ee7d4f71c08c265718fe82f3933cf069246c098a8e56a8a1e26a8366ecafa13a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/gideon/c2n_record.vhd"
+to = "cores/c64u/gideon/c2n_record.vhd"
+sha256 = "f9a86ae750750cd3033932bf57395010170b105f994ffde7d2fde5cf430cd7e4"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/gideon/c64u_l2.vhd"
+to = "cores/c64u/gideon/c64u_l2.vhd"
+sha256 = "6fbc462044f4aa254abb9e10860ef441f1d1bca17b83969605fc2782cb653811"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/gideon/c64u_pseudo_dpram_8x32_x7.vhd"
+to = "cores/c64u/gideon/c64u_pseudo_dpram_8x32_x7.vhd"
+sha256 = "dcd5b331c2c0928a24750e90a370a973f9d7a52410693286ca9da3c61b7201c1"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/gideon/cia_pkg.vhd"
+to = "cores/c64u/gideon/cia_pkg.vhd"
+sha256 = "faf4601a2fc9a7ae8effab4f0ff7d57c8a67648106b531e38feffcda8b7457e0"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/gideon/cia_registers.vhd"
+to = "cores/c64u/gideon/cia_registers.vhd"
+sha256 = "895df24eb7371f4f659fbfd77ba72942b8c1d715d25a0fdea3759683636bb5af"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/gideon/cia_timer.vhd"
+to = "cores/c64u/gideon/cia_timer.vhd"
+sha256 = "614e756c61c6e81ab66d97a732c6b2852c3be735789b90b630d2e75b7eaad32d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/gideon/tape_speed_control.vhd"
+to = "cores/c64u/gideon/tape_speed_control.vhd"
+sha256 = "eff730df153a64ed03f916d15a8d3ddd2c98b286dabb3c540348a31254bcbe95"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/gideon/tl_string_util_pkg.vhd"
+to = "cores/c64u/gideon/tl_string_util_pkg.vhd"
+sha256 = "ee86d6f7b6acb0fefc4b16d487a4fdd81d4062f0c32218bd79483a3ac3a7f3e5"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/gideon/uci_unit_c64u.vhd"
+to = "cores/c64u/gideon/uci_unit_c64u.vhd"
+sha256 = "e9c94c566faeca03c2e1c8025ee4ee7b7f939ac0a36848627166974fc2694e50"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/reference-machines/c64u/sid_sock_audio_c64u.v"
+to = "cores/c64u/sid_sock_audio_c64u.v"
+sha256 = "a63aa8ccf33b0d05f9d1b17370f8ea5bf6d26dd5b99e2dfbb4eedba42613aa01"
+mode = "100644"
+
+[[source]]
+id = "sound-chips/sound-redip-sid"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/c64_redip_sid.v"
+to = "vendor/icepi/c64_redip_sid.v"
+sha256 = "70fe3f6c13cff741fe6208f8fd55a480954a403dec680058c746ac5c0f364568"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/dc_blocker.v"
+to = "vendor/icepi/c64_redip_sid/dc_blocker.v"
+sha256 = "c4e5404ba61ad40a93490c6dee7da6f4fc01d7f6f3a7d3648686147846204aa7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/muladd.sv"
+to = "vendor/icepi/c64_redip_sid/muladd.sv"
+sha256 = "5880e4b1e5c529dde4bdddd8b23251928d4449b1804a844565deae63da7857a5"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_control.sv"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_control.sv"
+sha256 = "be963e2739c042295207632d59b1ac3632d1bfa83941a961c50f6e8dceaeee36"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_core.sv"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_core.sv"
+sha256 = "558907cb21ec0bd73683a515924e61de6a5379b2ceef913b112be5370a09af57"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_dac.sv"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_dac.sv"
+sha256 = "abce28eeceeefec4789497a77956ac11f4a62f065cf7b9451979bcbdfd0d539f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_envelope.sv"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_envelope.sv"
+sha256 = "d1f3826a52f9a4f0d9d2d3d0822898a5cb0c7b143d8d8680cb0c9f01c6bd47dc"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_filter.sv"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_filter.sv"
+sha256 = "53db8525e34c1b39502339bd8c8ffcfd6ef8c1556a6538cf48765eee94da2ce7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_pkg.sv"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_pkg.sv"
+sha256 = "9558d11486ad5ba5d4a35ff8b3001a00bd06bc9e5f4b5a038e051e8c0e3ec083"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_pot.sv"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_pot.sv"
+sha256 = "8eeac0c0a63620bb964a60c971b7a140c062267d631f10c4b75cd8b00e2625c9"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_voice.sv"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_voice.sv"
+sha256 = "90054d3f3250b0f61451ed65fac74566af931ad116a33a8575d56361321f0290"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform.sv"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform.sv"
+sha256 = "a44b675ccc960c0c57c552701869c002618718d62a6a157e4be7e265ba432f39"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform_PST.svh"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform_PST.svh"
+sha256 = "3415f0d2cf020c7b45dc90d55568ff8e90197121801514ae4a477e77c9df944e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform_PS__6581.mem"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform_PS__6581.mem"
+sha256 = "68715c889105881391fdd1cddb98f06d7b14594dc4f6f66040501a37a248a417"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform_PS__6581_1.mem"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform_PS__6581_1.mem"
+sha256 = "5cf2f5af8fb438079a8cf96dbb01a12bc639e2f68dd62e40375076363151258f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform_PS__8580.mem"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform_PS__8580.mem"
+sha256 = "54fbdab8f178df642c7a79efa185b5e2c0b7bb772100c8c8a2755ce948030203"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform_PS__8580_1.mem"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform_PS__8580_1.mem"
+sha256 = "a5687e612da6b11aeb27b82e31efcc7a4706f81e18a93475469eb9337c23adea"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform_P_T_6581.mem"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform_P_T_6581.mem"
+sha256 = "d77beef3d61209ee3e60ae888c126c22cfa2ac71246c0b341d9a2f93827031cc"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform_P_T_6581_1.mem"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform_P_T_6581_1.mem"
+sha256 = "81371e909434b511724267ee859e2c7bdb761662538c20d27019c83a91bdefda"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform_P_T_8580.mem"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform_P_T_8580.mem"
+sha256 = "f7a5523aa40665d21bc08c358ab21485a1a0d9ee6ccfeda41086c9e60a5fa2e7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform_P_T_8580_1.mem"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform_P_T_8580_1.mem"
+sha256 = "83dd083a2464b9ec4ea8e109772ff990e4e72e63fc2ab3c072117b925ff71e28"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/reDIP-SID/gateware/sid_waveform__ST.svh"
+to = "vendor/icepi/c64_redip_sid/reDIP-SID/gateware/sid_waveform__ST.svh"
+sha256 = "cfa6079970963f7bc2a8c9bc075a1bd1c839d9af0a2a23d4f3fab70111dd0ff5"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-redip-sid/sid_multi.sv"
+to = "vendor/icepi/c64_redip_sid/sid_multi.sv"
+sha256 = "a5e0487efe121111aceaa29bc632191072ac10030583fba0be97fe2c961b1734"
+mode = "100644"
+
+[[source]]
+id = "sound-chips/sound-trx-sid"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/mem/decim_fir.mem"
+to = "cores/c64u/trx_sid/mem/decim_fir.mem"
+sha256 = "08e1b7beea0d9f30b2d6082c77938112d6cfca46d0a0c33db74b6237cc9c42c3"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/mem/decim_hb1.mem"
+to = "cores/c64u/trx_sid/mem/decim_hb1.mem"
+sha256 = "91c5b15d0227be2e5d549803489171e118c9164f1914a438bc42d6dd574bbe6d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/mem/decim_hb2.mem"
+to = "cores/c64u/trx_sid/mem/decim_hb2.mem"
+sha256 = "3ccf878c577068593d6c180ed17c1e699eaead534dc97e972740ea590920f09d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/mem/sid_curve_init.mem"
+to = "cores/c64u/trx_sid/mem/sid_curve_init.mem"
+sha256 = "0d1485787c3e638660b3ff9723961087b0dfde0f93e7f258b2528492dddaa68c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/mem/sid_wf_data.mem"
+to = "cores/c64u/trx_sid/mem/sid_wf_data.mem"
+sha256 = "f9fb04f9dd70521b72b25038139f5b0dd28157d5f14523c5892e24bb1caa6d22"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/mem/sid_wf_dir.mem"
+to = "cores/c64u/trx_sid/mem/sid_wf_dir.mem"
+sha256 = "b549321e821c1c77e6b1e7b76338b7650fa85f3b6edaf863355a1627821e1c0c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/rtl/c64_trx_sid_c64u.v"
+to = "cores/c64u/trx_sid/rtl/c64_trx_sid_c64u.v"
+sha256 = "2c45c5ba65f6fe9446f3ba04bc0666094d8847417bb0dfdcde288c6e600bbd7f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/rtl/trx_audio_c64u.v"
+to = "cores/c64u/trx_sid/rtl/trx_audio_c64u.v"
+sha256 = "67c4d9b23f034a1d3966f4799086de4d5d3a648a60a2dce3edcffba7d94b1b42"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/rtl/trx_sampler_c64u.v"
+to = "cores/c64u/trx_sid/rtl/trx_sampler_c64u.v"
+sha256 = "b9b528a8ce7ef41534ef0183b8470e155616a4ea850767340c59f08954235b9b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/rtl/trx_sid_c64u.v"
+to = "cores/c64u/trx_sid/rtl/trx_sid_c64u.v"
+sha256 = "b8a29f3c4bda964a653dda8a4c1f15ae8555316b392f46b9666a823fca555d10"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/sound-chips/sound-trx-sid/rtl/trx_sid_engine_c64u.v"
+to = "cores/c64u/trx_sid/rtl/trx_sid_engine_c64u.v"
+sha256 = "95340e10185a65b2c3c9ae0c9447b68e934a175e24977898dfe06137982ab729"
+mode = "100644"
+
+[[source]]
+id = "trx-services/dma-window"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/trx-services/dma-window/variants/c64u/dma_win.v"
+to = "cores/c64u/dma_win_c64u.v"
+sha256 = "51bd652d29ac3688e4d3df56e2e49d074934d10153d67f3437ac99b74476687b"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/trx-services/dma-window/dma_win.v"
+to = "cores/common/dma_win.v"
+sha256 = "5cb6a59ed058a019a44ce238ef9ca5e64d427808c95429a05acdbfa535f5bd20"
+mode = "100644"
+
+[[source]]
+id = "trx-services/drive-debug"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/trx-services/drive-debug/drv_dbg.v"
+to = "cores/common/drv_dbg.v"
+sha256 = "c1cb73d556b2cf1d17f7e261f6de108be4a3debf6f60156ffb36d3aade7ae4b6"
+mode = "100644"
+
+[[source]]
+id = "trx-services/timewarp-ring"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/trx-services/timewarp-ring/trx_engine.v"
+to = "cores/common/trx_engine.v"
+sha256 = "f54ed380f0c7f0df10fbc8c51dda3c1e52e6f7862df1ee5a80f5e520d04e1d00"
+mode = "100644"
+
+[[source]]
+id = "trx-services/trx-register-io"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/trx-services/trx-register-io/trx_io.v"
+to = "cores/common/trx_io.v"
+sha256 = "99f70620b72fa6610153ef45a6cf2a04e9fa03f17432b8b900231c2d5de077ce"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/trx-services/trx-register-io/trx_sys.v"
+to = "cores/common/trx_sys.v"
+sha256 = "cc69b70e462fe635408a142b160262408496a1bfb18397e8afcd2fdb8aa98a5d"
+mode = "100644"
+
+[[source]]
+id = "video-chips/video-vicii-kawari"
+release = "kit-0.1.0"
+repository = "trx64-mc/sdk-foundation"
+commit = "082106aa073d8b38099ebea94d0d2959673d7310"
+archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/addressgen_spartan.v"
+to = "vendor/icepi/vicii-kawari/hdl/addressgen_spartan.v"
+sha256 = "121645f7eab85c5b6d88cfe39426869c6e67143d8689a63da2e07bc61d349f29"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/border.v"
+to = "vendor/icepi/vicii-kawari/hdl/border.v"
+sha256 = "da2b218ca82f93606446a6c9518ac9fb49493f8166c93788baab0bfeaa81d40e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/bus_access.v"
+to = "vendor/icepi/vicii-kawari/hdl/bus_access.v"
+sha256 = "6c2fee7eaa837893d53f0d28e57651d1c832e19dbee075afc963f5b7c635ad63"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/colorreg.v"
+to = "vendor/icepi/vicii-kawari/hdl/colorreg.v"
+sha256 = "b9ac7a94153d3d4661457256c7b5ac903d7a201e67b4832be3e87b4f6cd5d95e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/colors.bin"
+to = "vendor/icepi/vicii-kawari/hdl/colors.bin"
+sha256 = "68eb984bd372eaa5dddc1dbf519aea6704aab5cb2690853cd9f332ebedeef921"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/common.vh"
+to = "vendor/icepi/vicii-kawari/hdl/common.vh"
+sha256 = "47587e98aa989b1eb100a9d24504fa8141da750505f5cd3f1ac6209043a67d99"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/comp_sync.v"
+to = "vendor/icepi/vicii-kawari/hdl/comp_sync.v"
+sha256 = "633a512f0c9e6c20670bed5328b9fe1c4d6f0a13ea41284fdd99371b90aa22ee"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/cycles.v"
+to = "vendor/icepi/vicii-kawari/hdl/cycles.v"
+sha256 = "13c36316a39fdfa3e89790cb53904f4cc9d2df8ab6da88696eb521026f68ade7"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/divide.v"
+to = "vendor/icepi/vicii-kawari/hdl/divide.v"
+sha256 = "d12961e9ff8685756191f773f7b2c0564eccdef9a7c4a2f8ec1429f73af42236"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/equalization.v"
+to = "vendor/icepi/vicii-kawari/hdl/equalization.v"
+sha256 = "2f6cd363b17250556efa4e931a9ba9e4ab4a4a89f2b97b3b4ffe731fd1f2324c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/hires_addressgen.v"
+to = "vendor/icepi/vicii-kawari/hdl/hires_addressgen.v"
+sha256 = "06b2c8cf6b4d61937d4712b59659fcfe29935a1f3c95250b95b721b1b50b1031"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/hires_dvi_sync_scaled.v"
+to = "vendor/icepi/vicii-kawari/hdl/hires_dvi_sync_scaled.v"
+sha256 = "ded9822fa0d2f08644b23a8b3ad2bf18dc5a08df39d4e852fb13c8a2951e389c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/hires_matrix.v"
+to = "vendor/icepi/vicii-kawari/hdl/hires_matrix.v"
+sha256 = "cdbd27fe2171b6af0161e0b2374342c647834f6b9588b71e51a7ebedd1f40b5f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/hires_pixel_sequencer.v"
+to = "vendor/icepi/vicii-kawari/hdl/hires_pixel_sequencer.v"
+sha256 = "b219df8db737c932c4ec4e184741a686c33665cc36b3aebe3de081f8f7c4cf66"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/lightpen.v"
+to = "vendor/icepi/vicii-kawari/hdl/lightpen.v"
+sha256 = "cb1b3e6d745cb5e4a5ebc803f44d2b3b7f8e5df784cffecea7c30db617180ae3"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/luma_rev3.bin"
+to = "vendor/icepi/vicii-kawari/hdl/luma_rev3.bin"
+sha256 = "389057d06c41d5de4bdbbbadd8608afa10c9d3df53b742eb086e672babccde8d"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/luma_rev4.bin"
+to = "vendor/icepi/vicii-kawari/hdl/luma_rev4.bin"
+sha256 = "279ea64cc7c7d3f0af59adf59ca65cc57be7c9da857b22bffa42d21427310f0e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/lumareg.v"
+to = "vendor/icepi/vicii-kawari/hdl/lumareg.v"
+sha256 = "f10f16a9be8bc2097a4706fcbb3d55b45f6c3964a24546e911afa9ecc80eb718"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/matrix.v"
+to = "vendor/icepi/vicii-kawari/hdl/matrix.v"
+sha256 = "47d3cbd0a0b82c1356205393784ba6e117c9d2f899ef996a3669b32b0f265ed6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/pixel_sequencer.v"
+to = "vendor/icepi/vicii-kawari/hdl/pixel_sequencer.v"
+sha256 = "8ae8adc8a6356378d8af8ceca49e93478ae66fc0b7eaf4ed6b3f49233e219053"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/raster.v"
+to = "vendor/icepi/vicii-kawari/hdl/raster.v"
+sha256 = "75f6386905b80255f9736502a46d037816e7a8be661adda1735f62aa994ac910"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/registers_eeprom.vh"
+to = "vendor/icepi/vicii-kawari/hdl/registers_eeprom.vh"
+sha256 = "949af261eec35d53777dd6d6a3c5c28a0355e5e00758b668629e1480de074e13"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/registers_eeprom.vi"
+to = "vendor/icepi/vicii-kawari/hdl/registers_eeprom.vi"
+sha256 = "f7fff01e82d89f018ce059159b8493b4c44ff88f4156b985dd973c59fb4cdff3"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/registers_flash.vh"
+to = "vendor/icepi/vicii-kawari/hdl/registers_flash.vh"
+sha256 = "a41d890f749b35e287df94a664406c9d56d28da5145db8dc2ddf18ea313174f9"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/registers_flash.vi"
+to = "vendor/icepi/vicii-kawari/hdl/registers_flash.vi"
+sha256 = "76c69bbb3e49a7a93d03b9b3f235bc2fda773acdae6e5a282c2f72cf9383dfa4"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/registers_no_eeprom.vh"
+to = "vendor/icepi/vicii-kawari/hdl/registers_no_eeprom.vh"
+sha256 = "841f27c7ad7af27389796ed0848d7b7ed4f3eec3843953019a3b9332c2080b07"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/registers_no_eeprom.vi"
+to = "vendor/icepi/vicii-kawari/hdl/registers_no_eeprom.vi"
+sha256 = "31740cb7b4bd7e7d6c9fb86d287ae25aac65343c64ba1a1f4df28cb29026876e"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/registers_ram.vi"
+to = "vendor/icepi/vicii-kawari/hdl/registers_ram.vi"
+sha256 = "c54a4c0874b700d3c9d7a9c89bea368b1ae6015dd977dffb482d72df1c9e936f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/registers_scaled.v"
+to = "vendor/icepi/vicii-kawari/hdl/registers_scaled.v"
+sha256 = "d1c81523ebdbbb846f56d206f62f05b403a092148ad9a69ad31330255c752992"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/serration.v"
+to = "vendor/icepi/vicii-kawari/hdl/serration.v"
+sha256 = "8883f98ad25dbb6807e4294ccce29226ef7c8073882536907df11ef1b14bc21c"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/sine.bin"
+to = "vendor/icepi/vicii-kawari/hdl/sine.bin"
+sha256 = "2e1a9288f66c0cf2e217e134b6d768fe0d523ee6ed5f79c50aee054eff06e659"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/sprites.v"
+to = "vendor/icepi/vicii-kawari/hdl/sprites.v"
+sha256 = "12119b695b6ea54375a1990400a43fa74b4e3a8d2f587139288291e8d197ea3f"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/testpattern.bin"
+to = "vendor/icepi/vicii-kawari/hdl/testpattern.bin"
+sha256 = "fd9b3702a59d05ffff2f6b3f31c7c3466aa110503202c96f6cc232c0e1e18c58"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/hdl/videoram.v"
+to = "vendor/icepi/vicii-kawari/hdl/videoram.v"
+sha256 = "f96459dcc3ff931b63c586b40a9aafa298d457123f779c818e093ea37f0fbdb6"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/video-chips/video-vicii-kawari/vicii_kawari.vh"
+to = "vendor/icepi/vicii_kawari.vh"
+sha256 = "fc2262200b5f268a9ec26e4bed67adef064165d13692ff9c5215277cb0ac883b"
+mode = "100644"
