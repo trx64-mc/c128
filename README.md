@@ -8,7 +8,7 @@ The Commodore 128 and 128D for TRX64U MultiCore on the C64 Ultimate and the Ulti
 
 Each core is a large core: its own bitstream, its own `.cor`, its own app. State in the registry: maintained.
 
-C128 and C128D: the 8502 with the Z80, the MMU, the VIC-II and the 80-column VDC with 64 KiB, two SIDs, both CIAs, drive A, a REU and the datasette port.
+C128 and C128D: the 8502 with the Z80, the MMU, the VIC-II and the 80-column VDC with 64 KiB, two SIDs, both CIAs, drive A as a 1541, 1571 or 1581, a REU and the datasette port.
 The picture goes to HDMI and to the A/V port.
 
 ## ROMs
