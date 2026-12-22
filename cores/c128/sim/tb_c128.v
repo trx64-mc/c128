@@ -65,7 +65,7 @@ module tb_c128;
         iec_data_i = iec_data_o & dv_data & drv_data_o & (dv_on | nodev | drv_on | iec_atn_o);
     end
 `ifdef SIM_DRV71
-    // T170 F1/F2: the C128's real drive A (cores/c128/drive: Gideon's mm_drive with the 1571 bundle, c128_drive_sim = c128_drive_l2 turned into Verilog by build_drive_v.sh) on the
+    // T170 F1/F2: the C128's real drive A (cores/common/cbm_drive: Gideon's mm_drive with the 1571 bundle, c128_drive_sim = cbm_drive_l2 turned into Verilog by build_drive_v.sh) on the
     // bus, with the 1571 ROM and the disk image the application's own drive library leaves in the drive (mk_drvdisk.cc: mem/drv_mem.hex = the DDR2 bytes by address, mem/drv_regs.txt =
     // the writes into the drive's register window, in order). The DDR2 behind it is a model of the toggle handshake (+DDRLAT=<clocks>, default 24 = 240 ns). The drive's clock is
     // 100 MHz with the host's ticks (16 MHz = 4/25, 4 MHz = 1/25, 1 kHz = 1/100000). +DRV71_AT=<us> starts the register replay (default 100 us).

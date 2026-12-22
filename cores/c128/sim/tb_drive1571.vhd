@@ -1,4 +1,4 @@
--- T170 D8, scenario S6: Gideon's mm_drive of the C128 (cores/c128/drive/) as a 1571. A test program (rom1571.hex, made by mk_rom1571.py; NOT a drive ROM) runs on the
+-- T170 D8, scenario S6: Gideon's mm_drive of the C128 (cores/common/cbm_drive/) as a 1571. A test program (rom1571.hex, made by mk_rom1571.py; NOT a drive ROM) runs on the
 -- drive's own 6502 and the bench watches what the gateware does with it:
 --   1. the drive type register takes a 1 and reads it back (the app's probe: the c64u copy of the file reads 0 there),
 --   2. VIA 1 port A bit 2 is the side: the side register follows it,

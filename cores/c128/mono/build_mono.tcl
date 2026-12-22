@@ -130,7 +130,7 @@ read_verilog -sv $hd/hdmi_gtp.v
 read_verilog -sv [list {*}[glob $hd/hdmi_enc/*.sv] $hd/hdmi_enc/hdmi.v $core/hdmi/audio_sample_packet.sv $core/hdmi/audio_info_frame.sv \
   $core/hdmi/source_product_description_info_frame.sv]
 set host_v [list $c128/mono/top.v $hd/vic_scaler.v $hd/pal_ram.v $hd/hdmi_out.v $hd/hdmi_timing.v $hd/mode_req.v $hd/cdce_mode.v $hd/tmds_rep.v $hd/mode_ctl.v $hd/c64u_keyboard.v $hd/bling_keyboard.v $hd/jtag_dbg.v $hd/ddr2_port.v $hd/ddr2_ctrl.v $hd/ddr2_lean.v $hd/cal_seq.v $hd/i2s_out.v $hd/trx_gain.v $hd/trx_tone.v $hd/portlock_clk.v $hd/esp_ctl.v $hd/ui_buttons.v \
-  $hd/con_ring.v $hd/pktport_host.v $hd/app_i2c.v $hd/overlay.v $hd/usb_phy.v $common/iec_bus.v \
+  $hd/con_ring.v $hd/pktport_host.v $hd/app_i2c.v $hd/overlay.v $hd/usb_phy.v $common/iec_bus.v $common/iec_reset.v \
   $hd/cart_fill.v $common/trx_io.v $common/trx_sys.v $common/dma_win.v $hd/pix_layer.v $hd/av_rgb.v $hd/c64_text.v $common/trx_engine.v \
   $common/drv_dbg.v $hd/app_input.v $hd/rv_dbg.v $hd/bling_io.v $hd/case_leds.v $hd/reu_ddr_map.v $hd/dfx_decouple.v]
 # a variant may leave a host block out: its file is replaced by a stub with the same ports (cores/c128/mono/stubs), host/ stays as it is
@@ -161,27 +161,16 @@ set core_read_flat [string map [list {$core/6502n/} "$bdir/ip6502/"] $core_read_
 uplevel #0 $core_read_flat
 
 # layer 2: layer2_c128.v is renamed "layer2" (the module top.v instantiates); the c64u copies of Gideon's VHDL are read where the host
-# does not read a file of the same name (39 of the 57 are byte-identical to vendor/gideon, checked with cmp); drive_registers differs
-# (the C128's copy, cores/c128/drive/, T170 D8) and gets another entity name
+# does not read a file of the same name (39 of the 57 are byte-identical to vendor/gideon, checked with cmp); the drive is in the host's list (T332)
 set hostnames {}
 foreach f $gvhdl { lappend hostnames [file tail $f] }
 set fh [open $c128/layer2_c128.v]; set txt [read $fh]; close $fh
 regsub {module layer2_c128 } $txt {module layer2 } txt
 set fh [open $bdir/layer2_mono.v w]; puts -nonewline $fh $txt; close $fh
-set patched {}
-foreach {fn pat rep} [list \
-    $c128/drive/drive_registers.vhd {entity drive_registers is} {entity drive_registers_c64u is} \
-    $c128/drive/mm_drive.vhd {entity work.drive_registers} {entity work.drive_registers_c64u}] {
-  set fh [open $fn]; set t [read $fh]; close $fh
-  set t [string map [list $pat $rep] $t]
-  if {[string match *drive_registers.vhd $fn]} { set t [string map {{architecture rtl of drive_registers is} {architecture rtl of drive_registers_c64u is}} $t] }
-  set fh [open $bdir/[file tail $fn] w]; puts -nonewline $fh $t; close $fh
-  lappend patched [file tail $fn]
-}
 set l2_vhdl {}
 foreach f $g_files {
   set n [file tail $f]
-  if {$n in $patched} { lappend l2_vhdl $bdir/$n } elseif {$n ni $hostnames} { lappend l2_vhdl $f }
+  if {$n ni $hostnames} { lappend l2_vhdl $f }
 }
 read_vhdl -library work $l2_vhdl
 read_verilog -sv [lreplace $l2_v 0 0 $bdir/layer2_mono.v]

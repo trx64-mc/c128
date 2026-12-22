@@ -1,7 +1,7 @@
 --------------------------------------------------------------------------------
--- c128_drive_sim: BENCH ONLY (cores/c128/sim, T170 F1/F2). A copy of cores/c128/drive/c128_drive_l2.vhd with the generics of layer2_c128.v fixed and the drive CPU's
+-- c128_drive_sim: BENCH ONLY (cores/c128/sim, T170 F1/F2). A copy of cores/common/cbm_drive/cbm_drive_l2.vhd with the generics of layer2_c128.v fixed and the drive CPU's
 -- debug port (mm_drive debug_data / debug_valid: the address, data and direction of every 6502 cycle) brought out as dbg_data_o / dbg_valid_o, so the Verilator machine
--- bench (tb_c128.v, -DSIM_DRV71) can watch the real drive CPU. The entity the core builds is c128_drive_l2; keep this copy equal to it apart from those lines
+-- bench (tb_c128.v, -DSIM_DRV71) can watch the real drive CPU. The entity the core builds is cbm_drive_l2; keep this copy equal to it apart from those lines
 -- (run_drive71.sh diffs the two).
 --------------------------------------------------------------------------------
 library ieee;
@@ -30,7 +30,7 @@ port (
     io_nc           : out std_logic;
     io_irq          : out std_logic;                -- WD177x (1581), level
 
-    -- DDR2 port (c64u_drive_mem), toggle handshake
+    -- DDR2 port (drive_mem), toggle handshake
     dp_req_tgl      : out std_logic;
     dp_addr         : out std_logic_vector(25 downto 0);
     dp_we           : out std_logic;
@@ -68,7 +68,7 @@ port (
 end entity;
 
 architecture rtl of c128_drive_sim is
-    -- the generics layer2_c128.v gives the entity c128_drive_l2 (g_cpu_tag 1, floppy 2, disk 3, audio 4, audio base 0x0EC0000, RAM base 0x0EE0000)
+    -- the generics layer2_c128.v gives the entity cbm_drive_l2 (g_cpu_tag 1, floppy 2, disk 3, audio 4, audio base 0x0EC0000, RAM base 0x0EE0000)
     constant g_cpu_tag    : std_logic_vector(7 downto 0) := X"01";
     constant g_floppy_tag : std_logic_vector(7 downto 0) := X"02";
     constant g_disk_tag   : std_logic_vector(7 downto 0) := X"03";
@@ -162,7 +162,7 @@ begin
         dirty_led_n     => leds_n(2),
         audio_sample    => open );
 
-    i_mem: entity work.c64u_drive_mem
+    i_mem: entity work.drive_mem
     generic map (
         g_cpu_tag       => g_cpu_tag,
         g_ram_base      => unsigned(g_ram_base) )

@@ -74,6 +74,7 @@ module c64_core_c128 #(
     output wire [9:0] pix_x,
     output wire [8:0] pix_y,
     output wire [4:0] leds,
+    output wire       machine_rst,          // the machine is in reset (the CPU's reset; clk)
     input  wire [63:0] keys,                // board keyboard (clk), col*8 + row
     input  wire [4:0] joy1, joy2,           // up, down, left, right, fire (clk)
     input  wire       restore,
@@ -714,5 +715,7 @@ module c64_core_c128 #(
 `else
     assign sid_resid8 = 1'b0;
 `endif
+
+    assign machine_rst = xc_reset;
 
 endmodule

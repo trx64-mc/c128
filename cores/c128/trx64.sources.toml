@@ -125,37 +125,6 @@ sha256 = "59c3b5cd14d24145b941b271dc9843717d65cf7bf36d6ed7fa401a13e20d6344"
 mode = "100644"
 
 [[source]]
-id = "drives-and-buses/drive-1541-gideon"
-release = "kit-0.1.0"
-repository = "trx64-mc/sdk-foundation"
-commit = "082106aa073d8b38099ebea94d0d2959673d7310"
-archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
-
-[[source.file]]
-from = "blocks/drives-and-buses/drive-1541-gideon/c128_drive_l2.vhd"
-to = "cores/c128/drive/c128_drive_l2.vhd"
-sha256 = "cf7af1953c4b4eb23dd47d108c52522d56d9a8230e3d7872524cdc1f6c58345b"
-mode = "100644"
-
-[[source.file]]
-from = "blocks/drives-and-buses/drive-1541-gideon/drive_registers.vhd"
-to = "cores/c128/drive/drive_registers.vhd"
-sha256 = "c760db490e866e6919038596cfb2defa54e1fb80c7595e8b5fd3f97aace54a63"
-mode = "100644"
-
-[[source.file]]
-from = "blocks/drives-and-buses/drive-1541-gideon/variants/c128/mm_drive.vhd"
-to = "cores/c128/drive/mm_drive.vhd"
-sha256 = "837faa54d6806f96318734446eb823d307a0a29d63c38f5fff9743c21ed8699f"
-mode = "100644"
-
-[[source.file]]
-from = "blocks/drives-and-buses/drive-1541-gideon/variants/c128/mm_drive_cpu.vhd"
-to = "cores/c128/drive/mm_drive_cpu.vhd"
-sha256 = "7a5a8f7f648f06ef4c2289d367ac1b359a1f2c0c68c553c99d148cff2bc0c914"
-mode = "100644"
-
-[[source]]
 id = "host-platform/av-port"
 release = "kit-0.1.0"
 repository = "trx64-mc/sdk-foundation"

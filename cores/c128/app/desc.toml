@@ -439,13 +439,6 @@ key = "System Mode"
 values = ["PAL", "NTSC", "PAL-60", "NTSC-50"]
 apply = "c128.set_sysmode"
 
-# Auto: drive A is the 1571 when its ROM is there. 1541: it stays the 1541, for C64 mode programs that fail on the 1571. A .d81 moves it to the 1581 either way
-[[core_setting]]
-key = "Drive A model"
-values = ["Auto", "1541"]
-when = "reset"
-apply = "c128.set_drive_model"
-
 [[core_setting]]
 key = "ROM set"
 values = ["Standard", "JiffyDOS"]
@@ -575,6 +568,12 @@ values = ["6526", "8521"]
 default = 1
 when = "live"
 apply = "c128.set_cia"
+
+# T332 D3 (#424): Auto is the 1571 in 128 mode and the 1541 in C64 mode, until a disk needs another drive (.d71, .g71: the 1571; .d81: the 1581)
+[[core_setting]]
+key = "Drive model"
+values = ["Auto", "1541", "1571", "1581"]
+apply = "drive.set_model"
 
 # drive A (cbm1541_desc.h CBM1541_SETTINGS): the names and the defaults are Gideon's (c1541.cc:46-62): drive on, bus ID 8, no extra RAM, 100 ms swap delay
 [[core_setting]]

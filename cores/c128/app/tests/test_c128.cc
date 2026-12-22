@@ -1328,33 +1328,50 @@ int main()
             CHECK(r->io.dm.rom() == s41);
             delete (CbmDrive *)r->c.drive; r->c.drive = 0;
             delete r;
-            // #424: "Drive A model" 1541 keeps drive A the 1541 although 1571.rom is there; Auto gives the 1571 back; a .d71 in the drive stays and is named; no 1541 ROM is named
+            // T332 D3 (#424): Auto is the 1571 in 128 mode and the 1541 in C64 mode, a reset is 128 mode again; a disk that needs its drive keeps it over the mode change;
+            // the setting "Drive model" fixes one of the three for both modes
             {
                 Bytes s71 = pattern(9, 32768);
                 Rig *q = rig(true, true);
                 q->io.dm.has1571 = true;
                 q->fs.put("/usb0/roms/c128/1571.rom", s71);
-                q->set("Drive A model", 1);
-                CHECK(q->boot());
-                CHECK_STR(((CbmDrive *)q->c.drive)->type_name(), "1541");
-                CHECK(q->io.dm.rom() == s41);
-                auto model = [&](int v) {
-                    OpResult t;
-                    q->set("Drive A model", v);
-                    CHECK_EQ(ops_call(&q->c, "machine.cold_reset", 0, 0, &t), OPE_OK);
-                };
-                model(0);
-                CHECK_STR(((CbmDrive *)q->c.drive)->type_name(), "1571");
-                CHECK(q->io.dm.rom() == s71);
+                q->fs.put("/usb0/one.d64", Bytes(174848, 0));
                 q->fs.put("/usb0/two.d71", Bytes(349696, 0));
-                OpIn md[3] = { in_str("slot", "iec:drive_a"), in_str("path", "/usb0/two.d71"), in_str("mode", "ro") };
-                OpResult qm, qr;
-                CHECK_EQ(ops_call(&q->c, "drive.mount", md, 3, &qm), OPE_OK);
-                OpIn on[1] = { in_int("value", 1) };
-                CHECK_EQ(ops_call(&q->c, "c128.set_drive_model", on, 1, &qm), OPE_OK);
-                setrom(*q, 0, &qr);
-                CHECK_STR(((CbmDrive *)q->c.drive)->type_name(), "1571");
-                CHECK(strstr(qr.msg, "Drive A stays the 1571. Eject the .d71") != 0);
+                CHECK(q->boot());
+                auto type = [&]() { return ((CbmDrive *)q->c.drive)->type_name(); };
+                auto mode = [&](bool c64) {
+                    OpResult t;
+                    q->io.status_bits = c64 ? 1 : 0;
+                    ops_call(&q->c, "c128.service", 0, 0, &t);
+                };
+                auto mnt = [&](const char *path) {
+                    OpIn md[3] = { in_str("slot", "iec:drive_a"), in_str("path", path), in_str("mode", "ro") };
+                    OpResult t;
+                    return ops_call(&q->c, "drive.mount", md, 3, &t);
+                };
+                auto model = [&](int v) { OpIn a = in_int("value", v); OpResult t; return ops_call(&q->c, "drive.set_model", &a, 1, &t); };
+                CHECK_STR(type(), "1571");
+                CHECK_EQ(mnt("/usb0/one.d64"), OPE_OK);
+                CHECK_STR(type(), "1571");
+                mode(true);
+                CHECK_STR(type(), "1541");
+                CHECK(q->io.dm.rom() == s41);
+                OpResult t;
+                q->io.status_bits = 0;
+                CHECK_EQ(ops_call(&q->c, "machine.cold_reset", 0, 0, &t), OPE_OK);
+                CHECK_STR(type(), "1571");
+                CHECK(q->io.dm.rom() == s71);
+                CHECK_EQ(mnt("/usb0/two.d71"), OPE_OK);
+                mode(true);
+                CHECK_STR(type(), "1571");
+                mode(false);
+                CHECK_EQ(model(1), OPE_OK);
+                CHECK_STR(type(), "1571");                                   // the .d71 is in
+                CHECK_EQ(mnt("/usb0/one.d64"), OPE_OK);
+                CHECK_STR(type(), "1541");
+                CHECK_EQ(model(2), OPE_OK);
+                mode(true);
+                CHECK_STR(type(), "1571");
                 delete (CbmDrive *)q->c.drive; q->c.drive = 0;
                 delete q;
             }
@@ -1432,26 +1449,21 @@ int main()
                         setrom(*q, start_jiffy ? 1 : 0, &q2);                // and back
                         CHECK_STR(((CbmDrive *)q->c.drive)->type_name(), is71 ? "1571" : "1541");
                         CHECK(q->io.dm.rom() == (!start_jiffy ? s71 : with_file ? j71 : j41));
-                        // a .d64 mounts under each; a .d71 under the 1571 and is refused by the pinned 1541; the type follows the image (a .d81 makes the 1581)
+                        // a .d64 mounts under each; a .d71 brings the 1571; the type follows the image (a .d81 makes the 1581)
                         OpIn m64[3] = { in_str("slot", "iec:drive_a"), in_str("path", "/usb0/a.d64"), in_str("mode", "rw") };
                         OpResult q4;
                         CHECK_EQ(ops_call(&q->c, "drive.mount", m64, 3, &q4), OPE_OK);
                         CHECK_STR(ops_state(&q->c, "hw.drive_a"), is71 ? "1571" : "1541");
                         OpIn m71[3] = { in_str("slot", "iec:drive_a"), in_str("path", "/usb0/a.d71"), in_str("mode", "rw") };
                         OpResult q5;
-                        if (is71) {
-                            CHECK_EQ(ops_call(&q->c, "drive.mount", m71, 3, &q5), OPE_OK);
-                            CHECK_STR(ops_state(&q->c, "hw.drive_a"), "1571");
-                        } else {
-                            CHECK(ops_call(&q->c, "drive.mount", m71, 3, &q5) != OPE_OK);
-                            CHECK_STR(ops_state(&q->c, "hw.drive_a"), "1541");
-                        }
+                        CHECK_EQ(ops_call(&q->c, "drive.mount", m71, 3, &q5), OPE_OK);
+                        CHECK_STR(ops_state(&q->c, "hw.drive_a"), "1571");   // T332 D3: the disk decides, also over the JiffyDOS 1541 (with the stock 1571 ROM then)
+                        CHECK(q->io.dm.rom() == (start_jiffy && with_file ? j71 : s71));
                         OpIn m81[3] = { in_str("slot", "iec:drive_a"), in_str("path", "/usb0/a.d81"), in_str("mode", "rw") };
                         OpResult q6;
                         CHECK_EQ(ops_call(&q->c, "drive.mount", m81, 3, &q6), OPE_OK);
                         CHECK_STR(ops_state(&q->c, "hw.drive_a"), "1581");
-                        // the JiffyDOS 1571 file put by hand (the maintenance page's put operation) unpins the 1541 at once: with a .d64 in (the .d81 made the drive a 1581,
-                        // an eject leaves it so), drive A is the 1571 with that ROM
+                        // the JiffyDOS 1571 file put by hand (the maintenance page's put operation) unpins the 1541 at once: with a .d64 in, drive A is the 1571 with that ROM
                         if (!with_file && start_jiffy) {
                             OpIn md[3] = { in_str("slot", "iec:drive_a"), in_str("path", "/usb0/a.d64"), in_str("mode", "rw") };
                             OpResult q8;

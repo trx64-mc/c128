@@ -1,8 +1,8 @@
 --------------------------------------------------------------------------------
--- c128_drive_l2: the C128's drive A (T170 D8). Copy of the entity c64u_drive_l2 of cores/c64u/gideon/c64u_l2.vhd (T103) with the fourth
--- serial line: iec_srq_i / iec_srq_o are Gideon's fast_clk_i / fast_clk_o of mm_drive (the 1571's burst clock, the drive CIA's CNT); the fast
--- serial data is on iec_data_o / iec_data_i as in the real drive. The c64u core keeps c64u_drive_l2 and its 1541/1581-only drive files;
--- this entity sits on the drive files of cores/c128/drive/ (the 1571 bundle back, 1541, 1571 or 1581 as the app's drive type register says).
+-- cbm_drive_l2: the built-in drive of a Commodore core (T332 D1): Gideon's mm_drive as a 1541, a 1571 or a 1581, as the app's drive type register says,
+-- with flat ports for a Verilog layer 2 and drive_mem (the drive's own DDR2 port, toggle handshake) in front of its memory port. The serial port has the
+-- fourth line SRQ (iec_srq_*): the 1571's and the 1581's burst clock, for a machine that has it (the C128).
+-- cbm_gcr_l2: the GCR codec the app's disk image code uses (region 0x10060500).
 --------------------------------------------------------------------------------
 library ieee;
 use ieee.std_logic_1164.all;
@@ -12,7 +12,7 @@ library work;
 use work.io_bus_pkg.all;
 use work.mem_bus_pkg.all;
 
-entity c128_drive_l2 is
+entity cbm_drive_l2 is
 generic (
     g_cpu_tag       : std_logic_vector(7 downto 0);
     g_floppy_tag    : std_logic_vector(7 downto 0);
@@ -37,7 +37,7 @@ port (
     io_nc           : out std_logic;
     io_irq          : out std_logic;                -- WD177x (1581), level
 
-    -- DDR2 port (c64u_drive_mem), toggle handshake
+    -- DDR2 port (drive_mem), toggle handshake
     dp_req_tgl      : out std_logic;
     dp_addr         : out std_logic_vector(25 downto 0);
     dp_we           : out std_logic;
@@ -65,14 +65,14 @@ port (
     iec_atn_i       : in  std_logic;
     iec_clk_i       : in  std_logic;
     iec_data_i      : in  std_logic;
-    iec_srq_i       : in  std_logic;                -- the bus's SRQ, 1 = released
+    iec_srq_i       : in  std_logic := '1';         -- the bus's SRQ, 1 = released; a machine without the line leaves it open
     iec_srq_o       : out std_logic;                -- 0 = the drive pulls SRQ (its CIA's CNT)
     iec_clk_o       : out std_logic;
     iec_data_o      : out std_logic;
     leds_n          : out std_logic_vector(2 downto 0) );   -- activity, motor, dirty
 end entity;
 
-architecture rtl of c128_drive_l2 is
+architecture rtl of cbm_drive_l2 is
     signal io_req      : t_io_req;
     signal io_resp     : t_io_resp;
     signal drv_req     : t_mem_req_32;
@@ -158,7 +158,7 @@ begin
         dirty_led_n     => leds_n(2),
         audio_sample    => open );
 
-    i_mem: entity work.c64u_drive_mem
+    i_mem: entity work.drive_mem
     generic map (
         g_cpu_tag       => g_cpu_tag,
         g_ram_base      => unsigned(g_ram_base) )
@@ -176,4 +176,45 @@ begin
         dp_rdata        => dp_rdata,
         snoop_req       => snoop_req,
         snoop_resp      => snoop_resp );
+end architecture;
+
+--------------------------------------------------------------------------------
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+library work;
+use work.io_bus_pkg.all;
+
+entity cbm_gcr_l2 is
+port (
+    clock           : in  std_logic;
+    reset           : in  std_logic;
+    gcr_io_read     : in  std_logic;
+    gcr_io_write    : in  std_logic;
+    gcr_io_addr     : in  std_logic_vector(23 downto 0);
+    gcr_io_wdata    : in  std_logic_vector(7 downto 0);
+    gcr_io_rdata    : out std_logic_vector(7 downto 0);
+    gcr_io_ack      : out std_logic;
+    gcr_io_nc       : out std_logic );
+end entity;
+
+architecture rtl of cbm_gcr_l2 is
+    signal gcr_req  : t_io_req;
+    signal gcr_resp : t_io_resp;
+begin
+    gcr_req.read    <= gcr_io_read;
+    gcr_req.write   <= gcr_io_write;
+    gcr_req.address <= unsigned(gcr_io_addr);
+    gcr_req.data    <= gcr_io_wdata;
+    gcr_io_rdata    <= gcr_resp.data;
+    gcr_io_ack      <= gcr_resp.ack;
+    gcr_io_nc       <= gcr_resp.nc;
+
+    i_gcr: entity work.gcr_codec
+    port map (
+        clock       => clock,
+        reset       => reset,
+        req         => gcr_req,
+        resp        => gcr_resp );
 end architecture;

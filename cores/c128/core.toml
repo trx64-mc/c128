@@ -3,5 +3,5 @@ id           = "c128"
 name         = "Commodore 128"
 version      = "0.4.0"
 experimental = false
-layer2_extra = ["IEC_SRQ_I", "IEC_SRQ_O"]
+layer2_extra = ["IEC_SRQ_I", "IEC_SRQ_O", "IEC_RESET_O"]
 icon         = "logo/icon.rgb565"

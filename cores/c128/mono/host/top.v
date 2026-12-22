@@ -583,7 +583,7 @@ module top #(
     wire         port_lock = ~(plock_jtag_rel | app_prel_sys);
     wire         port_off  = core_decouple | port_lock;
     wire         dc_cpu, dc_mclk, dc_ui;    // core_decouple in cpu_clk, mclk, ui_clk (dfx_sync below)
-    // drive A status (drive_unit.vhd), sampled; a word may tear while it changes
+    // drive A status, sampled: 0 since T332 (cbm_drive_l2.vhd gives none)
     (* ASYNC_REG = "TRUE" *) reg [255:0] drive_dbg_s1, drive_dbg_s2;
     always @(posedge sys_clk) begin drive_dbg_s1 <= drive_dbg; drive_dbg_s2 <= drive_dbg_s1; end
     // the serial bus for 0x24: {board pins in (ATN, CLK, DATA; 1 = low), out,
@@ -594,7 +594,7 @@ module top #(
                    c64_atn_o, c64_clk_o, c64_data_o, drv_clk_o, drv_data_o};
         iec_s2 <= iec_s1;
     end
-    // drive A stops with the machine pause (its ticks, drive_unit.vhd)
+    // drive A stops with the machine pause (its ticks, cbm_drive_l2.vhd)
     (* ASYNC_REG = "TRUE" *) reg [1:0] drv_halt_s = 2'b00;
     always @(posedge cpu_clk) drv_halt_s <= {drv_halt_s[0], c64_halted};
     // drive A's debug (drv_dbg.v, T21): its halt is the machine pause's unless
@@ -730,7 +730,7 @@ module top #(
         .snoop_rack_tag(snp_rack_tag), .snoop_dack_tag(snp_dack_tag)
     );
 
-    // T79: the 1541 drive and the GCR codec (drive_l2.vhd), layer 2: ultimate_sys
+    // T79: the drive and the GCR codec (cbm_drive_l2.vhd), layer 2: ultimate_sys
     // hands over their I/O regions, its ticks and the system bus for the snoop
 
     // ---- serial bus: the C64, the app's drive A, the board's IEC port -------------
@@ -1004,7 +1004,7 @@ module top #(
     //   0x10 USB: read ULPI_CLOCK in kHz, write bit 0 inverts ULPI_RESET, bit 1
     //   lets the app's ULPI reset reach the PHY; 0x11 {DIR edges, ULPI_RESET,
     //   HUB_RESETn, those two bits} (usb_phy.v);
-    //   0x20-0x23 drive A (drive_unit.vhd): 0x20 last GCR fetch address,
+    //   0x20-0x23 drive A (0 since T332, the old 1541 wrapper gave them): 0x20 last GCR fetch address,
     //   0x21 {GCR fetches, their answers}, 0x22 the drive CPU's last bus cycle
     //   {0, ATN, DATA, CLK, SYNC, SO, IRQ, read, data, address}, 0x23 {SYNC
     //   edges (12 bits), byte-ready edges (12 bits), last GCR byte};

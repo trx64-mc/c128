@@ -8,8 +8,8 @@ No file here carries the clause "not supposed to be used in other projects witho
 copying; the files with that clause - UltiSID, copper, lp_filter, the sampler - are not here and were never opened).
 The list is in dependency order (`core_sources.tcl` reads it as is).
 
-Ours, next to them: `c64u_l2.vhd` (flat-port wrappers: drive, GCR codec, UCI, tape), `c64u_drive_mem.vhd` (copy of
-`cores/common/drive_mem.vhd`, renamed), `uci_unit_c64u.vhd` (copy of `host/uci_unit.vhd`, renamed),
+Ours, next to them: `c64u_l2.vhd` (flat-port wrappers: UCI, tape; the drive and the GCR codec are in
+`cores/common/cbm_drive/` since T332), `uci_unit_c64u.vhd` (copy of `host/uci_unit.vhd`, renamed),
 `c64u_pseudo_dpram_8x32_x7.vhd` (copy of `host/pseudo_dpram_8x32_x7.vhd`: the architecture of Gideon's entity).
 
 | file | from | path under `apps/ultimate` |
@@ -30,15 +30,8 @@ Ours, next to them: `c64u_l2.vhd` (flat-port wrappers: drive, GCR codec, UCI, ta
 | proc_core.vhd | vendor | fpga/6502n/vhdl_source/proc_core.vhd |
 | cpu6502.vhd | vendor | fpga/6502n/vhdl_source/cpu6502.vhd |
 | via6522.vhd | vendor | fpga/1541/vhdl_source/via6522.vhd |
-| cia_pkg.vhd | app | fpga/1541/vhdl_source/cia_pkg.vhd |
-| cia_timer.vhd | app | fpga/1541/vhdl_source/cia_timer.vhd |
-| tl_string_util_pkg.vhd | vendor | target/simulation/packages/vhdl_source/tl_string_util_pkg.vhd |
-| cia_registers.vhd | app | fpga/1541/vhdl_source/cia_registers.vhd |
 | sync_fifo.vhd | vendor | fpga/ip/sync_fifo/vhdl_source/sync_fifo.vhd |
-| stepper.vhd | app | fpga/1541/vhdl_source/stepper.vhd |
 | mem_bus_pkg.vhd | vendor | fpga/ip/busses/vhdl_source/mem_bus_pkg.vhd |
-| wd177x.vhd | app | fpga/1541/vhdl_source/wd177x.vhd |
-| mm_drive_cpu.vhd | app, changed: the 1571 (decode, VIA1 port A, parallel cable on the CIA, fast serial, side, 2 MHz) removed, m(1) is the 1581 (T103 Q3) | fpga/1541/vhdl_source/mm_drive_cpu.vhd |
 | noise_generator.vhd | vendor | fpga/io/sigma_delta_dac/vhdl_source/noise_generator.vhd |
 | floppy_stream.vhd | vendor | fpga/1541/vhdl_source/floppy_stream.vhd |
 | pseudo_dpram_8x32.vhd | vendor | fpga/ip/memory/vhdl_source/pseudo_dpram_8x32.vhd |
@@ -48,10 +41,8 @@ Ours, next to them: `c64u_l2.vhd` (flat-port wrappers: drive, GCR codec, UCI, ta
 | floppy.vhd | vendor | fpga/1541/vhdl_source/floppy.vhd |
 | floppy_sound.vhd | vendor | fpga/1541/vhdl_source/floppy_sound.vhd |
 | c1541_pkg.vhd | vendor | fpga/1541/vhdl_source/c1541_pkg.vhd |
-| drive_registers.vhd | vendor, changed: the drive type register keeps bit 0 at 0, no 1571 (T103 Q3) | fpga/1541/vhdl_source/drive_registers.vhd |
 | mem_bus_arbiter_pri.vhd | vendor | fpga/ip/busses/vhdl_source/mem_bus_arbiter_pri.vhd |
 | mem_to_mem32.vhd | vendor | fpga/ip/busses/vhdl_source/mem_to_mem32.vhd |
-| mm_drive.vhd | app, changed: the GCR floppy gets side 0, double-sided GCR was the 1571 (T103 Q3) | fpga/1541/vhdl_source/mm_drive.vhd |
 | bin2gcr.vhd | vendor | fpga/1541/vhdl_source/bin2gcr.vhd |
 | gcr2bin.vhd | vendor | fpga/1541/vhdl_source/gcr2bin.vhd |
 | gcr_codec.vhd | vendor | fpga/1541/vhdl_source/gcr_codec.vhd |

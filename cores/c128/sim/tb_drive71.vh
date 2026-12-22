@@ -56,7 +56,7 @@
         .dbg_data_o(d_dbg), .dbg_valid_o(d_dbg_v)
     );
     // the DDR2 port: a request is a toggle of dp_req_tgl; after DDRLAT clocks the data is there and dp_done_tgl follows. A read returns the 16 byte line of the byte address, a write
-    // puts the one byte the byte enable names (dp_addr is the 16-bit word index of the byte, the byte enable the lane in its 32-bit word: c64u_drive_mem).
+    // puts the one byte the byte enable names (dp_addr is the 16-bit word index of the byte, the byte enable the lane in its 32-bit word: drive_mem).
     integer ddr_lat = 24, dm_cnt = 0, dm_busy = 0, dm_i;
     reg     dm_seen = 1'b0;
     reg [25:0] dm_ba;

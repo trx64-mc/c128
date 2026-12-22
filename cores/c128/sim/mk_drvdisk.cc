@@ -129,7 +129,6 @@ int main(int argc, char **argv)
     std::vector<uint8_t> r71 = slurp(argv[1]);
     if (as1541) {
         std::vector<uint8_t> r41 = slurp(argv[5]);
-        d.set_prefer_1541(true, msg, sizeof(msg));
         if (d.put_rom(DT_1541, r41.data(), (uint32_t)r41.size(), msg, sizeof(msg))) { fprintf(stderr, "put_rom 1541: %s\n", msg); return 1; }
     }
     if (d.put_rom(DT_1571, r71.data(), (uint32_t)r71.size(), msg, sizeof(msg))) { fprintf(stderr, "put_rom 1571: %s\n", msg); return 1; }

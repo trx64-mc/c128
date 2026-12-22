@@ -1,5 +1,5 @@
 #!/bin/sh
-# T170 F1/F2 (S8, S9): the C128 machine with the REAL drive A on its serial bus: the core's drive gateware (cores/c128/drive, Gideon's mm_drive with the 1571 bundle) as Verilog by ghdl,
+# T170 F1/F2 (S8, S9): the C128 machine with the REAL drive A on its serial bus: the core's drive gateware (cores/common/cbm_drive, Gideon's mm_drive with the 1571 bundle) as Verilog by ghdl,
 # the real 1571 ROM and a real disk image as the application's own drive library places them (mk_drvdisk.sh), the real C128 ROMs. Local bench, never in CI: the ROMs and the disk
 # image live outside the repository. A BASIC line is typed into the keyboard buffer (mk_drvscript.py) and the machine's load pointer is watched ("mon|" lines, tb_c128.v +MONMS).
 #   C128_ROMDIR=<dir with the VICE-named ROM files> sh cores/c128/sim/run_drive71.sh <memdir> <ms> <type at us> <step>... [-- <plusargs of tb_c128>]
