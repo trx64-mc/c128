@@ -4,7 +4,7 @@ The Commodore 128 and 128D for TRX64U MultiCore on the C64 Ultimate and the Ulti
 
 | Core | Folder | Version |
 |---|---|---|
-| Commodore 128 | `cores/c128/` | 0.4.0 |
+| Commodore 128 | `cores/c128/` | 0.5.0 |
 
 Each core is a large core: its own bitstream, its own `.cor`, its own app. State in the registry: maintained.
 
