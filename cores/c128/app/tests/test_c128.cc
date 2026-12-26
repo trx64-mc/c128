@@ -1097,11 +1097,11 @@ int main()
                 u.cint(first); u.idle(3000);
                 CHECK_EQ(u.mon(), first);
             }
-            {   // RUN/STOP + RESTORE without a new choice of the key: with Auto switch Off the picture chosen by hand stays, with On the picture is where BASIC is
+            {   // RUN/STOP + RESTORE without a new choice of the key, after the other picture was chosen by hand: the picture is where BASIC is
                 Key u; u.at(first, on);
                 u.key(first);
                 u.hotkey(); u.cint(first); u.idle(3000);
-                CHECK_EQ(u.mon(), on ? first : other);
+                CHECK_EQ(u.mon(), first);
             }
             {   // the key as it is, the picture on BASIC's screen: it stays, also when the cleared VIC picture is seen late
                 Key u; u.at(first, on);
@@ -1113,6 +1113,12 @@ int main()
                 u.key(other); u.reset();
                 CHECK_EQ(u.mon(), first);
                 u.go(900, 0, 0, 0); u.cint(other); u.idle(3000);
+                CHECK_EQ(u.mon(), other);
+                u.reset();                                                  // the next one without a new choice of the key: with Auto switch Off the stored picture stays
+                CHECK_EQ(u.mon(), first);
+                u.go(900, 0, 0, 0); u.cint(other); u.idle(3000);
+                CHECK_EQ(u.mon(), on ? other : first);
+                u.cint(other); u.idle(3000);                                // RUN/STOP + RESTORE after it
                 CHECK_EQ(u.mon(), other);
             }
         }

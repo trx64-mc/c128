@@ -61,6 +61,7 @@ struct C128State {
     int d4080_seen;                                     // the D4080 value the row follows; -1: none yet
     uint8_t key_new;                                    // T368 D9: the 40/80 key was changed and the KERNAL has not set up its screens since
     uint8_t ed_seen;                                    // what of a set-up was seen: b0 the VDC filled, b1 the colour RAM filled
+    uint8_t ed_first;                                   // no set-up yet since the start or the reset: the stored "Picture shown" is up
     int ed_seq;                                         // the last ACT_SEQ looked at for it
     uint32_t ed_ms;                                     // run_clock at the last frame that filled one of them
     int esc_want;                                       // T368 D8: the screen the KERNAL has to follow a choice by hand to (0 VIC, 1 VDC); -1: nothing to do
@@ -667,9 +668,9 @@ static void screen_follow(CoreCtx *c)
 }
 
 // T368 D9: the KERNAL sets up its editor (CINT) at a reset and at RUN/STOP + RESTORE, reads the 40/80 key there and goes to that screen ($D7). It fills both text screens, the
-// colour RAM and the VDC's attributes within ED_GAP_MS of each other; run_key4080.sh measures it on the real KERNAL. The picture then goes to the KERNAL's screen once: with
-// Auto switch On always (both chips are written within 150 ms, which says nothing about the one that is used), with Auto switch Off only when the person has changed the key
-// since the last time.
+// colour RAM and the VDC's attributes within ED_GAP_MS of each other; run_key4080.sh measures it on the real KERNAL. The picture then goes to the KERNAL's screen: at
+// every RUN/STOP + RESTORE, or the person would sit before an empty screen; at a start and a reset with Auto switch On (both chips are written within 150 ms, which says nothing
+// about the one that is used), with Auto switch Off only when the person has changed the key since the last time, else the stored "Picture shown" stays.
 #define ED_VDC_MIN   20                                 // writes in one frame: the KERNAL makes 33, 127, 98 (the VDC fills its RAM itself) ...
 #define ED_CRAM_MIN  100                                // ... and 1000 in three, the first of them the VDC's last; 255 is the most a word tells
 #define ED_GAP_MS    200
@@ -695,7 +696,9 @@ static void editor_follow(CoreCtx *c)
         return;
     }
     s->ed_seen = 0;
-    if (!s->key_new && !auto_on(c)) {
+    const bool stored = s->ed_first && !s->key_new && !auto_on(c);
+    s->ed_first = 0;
+    if (stored) {
         return;
     }
     s->key_new = 0;
@@ -1538,6 +1541,7 @@ static int c128_release(CoreCtx *c, char *, int)
     s->auto_seen = -1;
     act_reset(s, v);
     s->ed_seen = 0;
+    s->ed_first = 1;
     s->held = 0;
     c->io->wr(C128_DBG_CLR, 1);                         // the frame meter starts from here (the first frames after a reset are not counted either)
     c->io->mode_reset(false);
