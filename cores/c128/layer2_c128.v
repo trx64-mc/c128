@@ -409,10 +409,17 @@ module layer2_c128 #(
     (* ASYNC_REG = "TRUE" *) reg [1:0] avv_s = 2'b00;
     reg  [24:0] vdc_av_r = 25'd0;
     assign VDC_AV_O = vdc_av_r;
+    // The 480 bit stays for 50 pictures (1 s at 50 Hz) after the last one that had it, as the application keeps HDMI at 480 rows: a program that changes between 200 and
+    // more lines would move the port's picture by 20 lines each time
+    reg   [5:0] av_tall = 6'd0;
+    reg         av_ftgl = 1'b0;
     wire [26:4] av_step = pw_latest[1] ? {rg_fb_stride[25:4], 1'b0} : pw_latest[0] ? rg_fb_stride[26:4] : 23'd0;
     always @(posedge sys_clk) begin
         avv_s    <= {avv_s[0], rg_av_vdc};
-        vdc_av_r <= {avv_s[1] && pw_latest[7], pw_latest[2], rg_fb_base[26:4] + av_step};
+        av_ftgl  <= pw_ftgl;
+        if (pw_latest[2]) av_tall <= 6'd50;
+        else if (av_ftgl != pw_ftgl && av_tall != 6'd0) av_tall <= av_tall - 6'd1;
+        vdc_av_r <= {avv_s[1] && pw_latest[7], pw_latest[2] || av_tall != 6'd0, rg_fb_base[26:4] + av_step};
     end
     c128_keys keyl (.keys(c64_keys), .x_usb(x_usb), .keys_o(keys_m), .xkeys_o(xk_layer), .sp_caps(sp_caps), .sp_4080(sp_4080), .sp_mon(sp_mon));
 

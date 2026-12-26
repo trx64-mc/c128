@@ -19,6 +19,7 @@ module tb;
     task clocks(input integer n); begin repeat (n) @(posedge sys_clk); #1; end endtask
     // the writer reports a picture: the word and the toggle in one clock
     task picture(input tall, input [1:0] b); begin @(negedge sys_clk); latest = {1'b1, 4'd0, tall, b}; ftgl = ~ftgl; clocks(1); end endtask
+    integer i, moved;
     initial begin
         clocks(4);
         expect_word("off, no picture yet", 0, 0, 32'h01D00000);
@@ -40,6 +41,18 @@ module tb;
         @(negedge sys_clk); en = 1; clocks(2);
         expect_word("switched on, 2 clocks", 0, 1, 32'h01F00000);
         clocks(1); expect_word("switched on, 3 clocks", 1, 1, 32'h01F00000);
+        // the 480 bit is held for 50 pictures
+        moved = 0;
+        for (i = 0; i < 200; i = i + 1) begin picture(i % 2 == 0, i % 3); clocks(20); if (!q[23]) moved = moved + 1; end
+        if (moved != 0) red = red + 1;
+        $display("%0s 200 and 240 lines in turn: %0d of 200 pictures without the 480 bit", moved == 0 ? "ok  " : "FAIL", moved);
+        picture(1, 2'd0); clocks(20);
+        for (i = 0; i < 49; i = i + 1) begin picture(0, 2'd1); clocks(20); end
+        expect_word("49 pictures of 200 lines", 1, 1, 32'h01E00000);
+        picture(0, 2'd2); clocks(20);
+        expect_word("the 50th: 400 rows", 1, 0, 32'h01F00000);
+        clocks(5000); picture(0, 2'd0);
+        expect_word("and it stays", 1, 0, 32'h01D00000);
         if (red == 0) $display("PASS tb_avword"); else $display("FAIL tb_avword: %0d cases", red);
         $finish;
     end
