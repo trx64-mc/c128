@@ -653,7 +653,8 @@ module tb_c128;
     // +PRG_AT=<us> (T217, run_prgrun.sh): at that time mem/prgscript.txt is replayed - what the application does to start a program (tools/cbm_prg_sim.cc): 2 addr byte
     // writes into RAM block 0 (the RAM window; the same places as +INJECT_AT: the DDR2 model, the pinned slots, the CPU's line cache emptied), 4 ms hex64 the key matrix
     // (T217 D4, the C128's start of a C64 program: 5 ms = wait, 6 n hex = wait until the 40-column screen holds those screen codes, 7 addr value = wait until that RAM byte holds the value;
-    // T368 D8, run_escx.sh: 8 addr name = print that RAM byte, 9 reg name = print that VDC register through the read-back port, 10 name = print both text screens)
+    // T368 D8, run_escx.sh: 8 addr name = print that RAM byte, 9 reg name = print that VDC register through the read-back port, 10 name = print both text screens;
+    // T368 D9, run_key4080.sh: 11 b = the 40/80 DISPLAY switch, 12 hex64 = the key matrix now, 13 b = RESTORE)
     reg [8*16-1:0] pg_name;
     integer pg_us, pg_fd, pg_n, pg_ms, pg_prev, pg_nr = 0, pg_nk = 0;
     reg [8*80-1:0] pg_line;
@@ -735,6 +736,14 @@ module tb_c128;
                 end else if (pg_t == 10) begin
                     pg_n = $sscanf(pg_line, "%d %s", pg_t, pg_name);
                     $display("both|%0s", pg_name); dump_screen(); dump_vdc(); $display("both|end");
+                end else if (pg_t == 11 || pg_t == 13) begin
+                    pg_n = $sscanf(pg_line, "%d %d", pg_t, pg_ms);
+                    if (pg_t == 11) x_d4080 = pg_ms[0]; else restore = pg_ms[0];
+                    $display("key|%0.1f ms|%0s %0d", $realtime / 1.0e6, pg_t == 11 ? "40/80" : "RESTORE", pg_ms);
+                end else if (pg_t == 12) begin
+                    pg_n = $sscanf(pg_line, "%d %h", pg_t, pg_k);
+                    keys = pg_k;
+                    $display("key|%0.1f ms|matrix %016h", $realtime / 1.0e6, pg_k);
                 end else if (pg_t == 4) begin
                     pg_n = $sscanf(pg_line, "%d %d %h", pg_t, pg_ms, pg_k);
                     #((pg_ms - pg_prev) * 1000000.0);
@@ -1195,6 +1204,20 @@ module tb_c128;
         if (b_addr >= 16'hD000 && b_addr <= 16'hD3FF) ad_gt[0] = ad_gt[0] + 1;
         if (b_addr >= 16'hD800 && b_addr <= 16'hDBFF) ad_gt[1] = ad_gt[1] + 1;
         if (b_addr == 16'hD601) ad_gt[2] = ad_gt[2] + 1;
+    end
+    // +KEYLOG (T368 D9): the CPU's accesses to the MMU's mode register once the script runs ("d505|ms|R/W|byte"), and "vicpic|ms" for every frame whose VIC picture is not the one before
+    // (what the application's hash of the capture sees)
+    reg [31:0] kl_h = 32'd0, kl_p = 32'd0;
+    reg        kl_on = 1'b0;
+    integer    kl_y = 0;
+    initial kl_on = $test$plusargs("KEYLOG");
+    always @(posedge gclk) if (kl_on && pg_fd != 0 && cpu_end && !rst && b_addr == 16'hD505) $display("d505|%0.1f|%s|%02x", $realtime / 1.0e6, b_we ? "W" : "R", b_we ? b_dout : b_din);
+    always @(posedge clk_r) if (kl_on) begin
+        kl_y <= pix_y;
+        if (pix_y == 0 && kl_y != 0) begin
+            if (kl_h != kl_p) $display("vicpic|%0.1f", $realtime / 1.0e6);
+            kl_p <= kl_h; kl_h <= 32'h811C9DC5;
+        end else kl_h <= {kl_h[30:0], kl_h[31]} * 32'h01000193 ^ pix_color;
     end
     // +IOLOG (T140 D31, bench only): the CPU's writes to the registers that move the VIC's bank or the slot 4 take: CIA 2 $DD00 (VIC bank = bits 1..0, the other bits only counted),
     // MMU RCR $D506, $D011, $D018, $D030, $D015. "io|time|frame line|reg|old -> new" for the first 24 changes of each, the counts at the end; every change of the VIC bank/RCR/$D011/$D018
