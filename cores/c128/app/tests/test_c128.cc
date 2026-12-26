@@ -1045,6 +1045,89 @@ int main()
             CHECK_EQ(u.mon(), 1);
         }
     }
+    {   // T368 D9: after the 40/80 key was changed, RUN/STOP + RESTORE or a reset puts BASIC on the chosen screen and the picture goes there, also with Auto switch Off. The frames
+        // are those of the real KERNAL (sim/run_key4080.sh)
+        struct Key : Run {
+            uint8_t &m(int a) { return r.io.ram[a]; }
+            void idle(int ms)                                               // BASIC at READY: on the 40-column screen the cursor blinks (one colour RAM write every 20 frames)
+            {
+                for (int t = 0; t < ms; t += 400) { const bool v = !(m(0xD7) & 0x80); go(20, 23, v ? 1 : 0, 0, v); go(380, 23, 0, 0); }
+            }
+            void cint(int screen)                                           // the KERNAL sets up its editor: both screens are cleared, then READY.
+            {
+                m(0xD7) = 0;
+                go(20, 48, 0, 33); go(20, 0, 0, 127); go(20, 0, 132, 98); go(20, 0, 255, 0, true);
+                m(0xD7) = screen ? 0x80 : 0;
+                go(20, 46, 255, screen ? 30 : 0, true);
+                if (screen) { go(20, 23, 0, 194); go(20, 23, 0, 182); go(20, 23, 0, 196); go(20, 23, 0, 76); } else { go(20, 23, 6, 0, true); go(20, 23, 1, 0, true); }
+            }
+            void key(int v) { r.set("40/80 DISPLAY (at next reset)", v); r.apply("40/80 DISPLAY (at next reset)"); }
+            void reset() { OpResult rr; CHECK_EQ(ops_call(&r.c, "machine.cold_reset", 0, 0, &rr), OPE_OK); }
+            void at(int first, int on) { start(first, on); key(first); cint(first); idle(2000); CHECK_EQ(mon(), first); }
+        };
+        for (int on = 0; on < 2; on++) for (int first = 0; first < 2; first++) {
+            const int other = 1 - first;
+            {   // the row, in the menu; then the key alone moves nothing
+                Key u; u.at(first, on);
+                u.key(other); u.menu(5000); u.idle(3000);
+                CHECK_EQ(u.mon(), first);
+                u.cint(other); u.go(140, 23, 0, 0);
+                CHECK_EQ(u.mon(), other);
+                CHECK_EQ(u.r.vid->picture(), other ? 0 : 1);
+                u.idle(5000);
+                CHECK_EQ(u.mon(), other);
+                u.key(first); u.idle(400); u.cint(first); u.idle(5000);     // and back
+                CHECK_EQ(u.mon(), first);
+                CHECK(!u.m(0x034A));                                        // no key typed
+            }
+            {   // F11
+                Key u; u.at(first, on);
+                u.r.io.e[0x21] = (uint8_t)other; u.idle(400);
+                CHECK_EQ(u.mon(), first);
+                u.cint(other); u.idle(2000);
+                CHECK_EQ(u.mon(), other);
+            }
+            {   // there and back before RUN/STOP + RESTORE; the other picture was chosen by hand meanwhile
+                Key u; u.at(first, on);
+                u.key(other); u.key(first);
+                u.cint(first); u.idle(3000);
+                CHECK_EQ(u.mon(), first);
+                u.key(other); u.key(first); u.hotkey();
+                CHECK_EQ(u.mon(), other);
+                u.cint(first); u.idle(3000);
+                CHECK_EQ(u.mon(), first);
+            }
+            {   // RUN/STOP + RESTORE without a new choice of the key: with Auto switch Off the picture chosen by hand stays, with On the picture is where BASIC is
+                Key u; u.at(first, on);
+                u.key(first);
+                u.hotkey(); u.cint(first); u.idle(3000);
+                CHECK_EQ(u.mon(), on ? first : other);
+            }
+            {   // the key as it is, the picture on BASIC's screen: it stays, also when the cleared VIC picture is seen late
+                Key u; u.at(first, on);
+                u.cint(first); u.go(180, 23, 0, 0); u.go(20, 23, 0, 0, true); u.idle(5000);
+                CHECK_EQ(u.mon(), first);
+            }
+            {   // a reset
+                Key u; u.at(first, on);
+                u.key(other); u.reset();
+                CHECK_EQ(u.mon(), first);
+                u.go(900, 0, 0, 0); u.cint(other); u.idle(3000);
+                CHECK_EQ(u.mon(), other);
+            }
+        }
+        for (int first = 0; first < 2; first++) {   // Auto switch Off: what a program does moves nothing, also while the changed key waits for the KERNAL
+            Key u; u.at(first, 0);
+            u.key(1 - first);
+            u.m(0xD7) = first ? 0 : 0x80;                                   // ESC X, GRAPHIC
+            u.idle(1000);
+            u.go(1000, 23, 0, 255); u.go(1000, 23, 0, 0);                   // one chip, then the other
+            u.go(1000, 23, 255, 0, true); u.go(1000, 23, 0, 0);
+            CHECK_EQ(u.mon(), first);
+            u.r.io.status_bits = 0x01; u.cint(1 - first); u.go(1000, 23, 0, 0);     // C64 mode
+            CHECK_EQ(u.mon(), first);
+        }
+    }
     {   // T368 D5: "Load settings" and "Discard" with the row showing another picture than the stored one: the next reset has what the settings hold then
         const char *cfg = "/sd/cores/c128.cfg", *key = "Picture shown";
         struct L { const char *name; int autosave, stored, shown; const char *file; int start; };       // the file is loaded; start: the picture after the reset

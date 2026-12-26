@@ -18,12 +18,12 @@ things:
 
 | Row (F5, tab C128) | What it does |
 |---|---|
-| 40/80 DISPLAY key | The 40/80 DISPLAY key of the C128 keyboard. It tells the *program* which screen to use and moves no picture. BASIC and CP/M read it at a reset, BASIC also at RUN/STOP + RESTORE; other programs when they like. The row acts at once and keeps its position over a reset. F11 on a USB keyboard is the same key, and the row follows it. |
-| Picture shown | The chip HDMI *shows*, like the input switch of a monitor. The row names the one that is shown now. A choice in this row is stored and is also the picture after a start and after a reset; a change by a hotkey or by Auto switch is not stored. At READY and in the monitor the typing goes along: the core presses ESC, X for you. |
+| 40/80 DISPLAY key | The 40/80 DISPLAY key of the C128 keyboard. It tells the *program* which screen to use. BASIC and CP/M read it at a reset, BASIC also at RUN/STOP + RESTORE; other programs when they like. The key alone moves no picture: after you have changed it, the next RUN/STOP + RESTORE or reset puts BASIC on the chosen screen and the picture goes there once, also with Auto switch `Off`. The row acts at once and keeps its position over a reset. F11 on a USB keyboard is the same key, and the row follows it. |
+| Picture shown | The chip HDMI *shows*, like the input switch of a monitor. The row names the one that is shown now. A choice in this row is stored and is also the picture after a start and after a reset (after a changed 40/80 DISPLAY key only until BASIC is up); a change by a hotkey or by Auto switch is not stored. At READY and in the monitor the typing goes along: the core presses ESC, X for you. |
 | Picture on A/V port | `Same as HDMI`, or `The other chip`: with a second monitor on the A/V port both screens are visible, as on a C128 with two monitors. The open menu is on both. |
 
 `Auto switch` moves the shown picture when the program changes to the other chip and the one before has been quiet for the `Auto switch time`. A choice by hand
-(the row, the hotkey, F12 on a USB keyboard) stays until the program changes its chip; with Auto switch `Off` it stays for good.
+(the row, the hotkey, F12 on a USB keyboard) stays until the program changes its chip; with Auto switch `Off` it stays, except for the one time after a change of the 40/80 DISPLAY key.
 
 The hotkey `Picture 40 / 80` is CTRL + D. F7 Hotkeys lists it and changes it. It switches the picture and the typing together: while BASIC 7 or the monitor waits
 for a key, the core has the KERNAL go to the screen you chose. ESC, then X does that part by hand. While a program runs, and in C64 and Z80 mode, only the picture changes.

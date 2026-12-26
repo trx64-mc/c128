@@ -59,6 +59,10 @@ struct C128State {
     uint32_t used_ms;                                   // when `used` last changed (or the watching started): activity counts only after it
     LiveRow mon_row, d4080_row;                         // T368: "Picture shown" (stored = the picture at the start and after a reset) and the 40/80 DISPLAY key
     int d4080_seen;                                     // the D4080 value the row follows; -1: none yet
+    uint8_t key_new;                                    // T368 D9: the 40/80 key was changed and the KERNAL has not set up its screens since
+    uint8_t ed_seen;                                    // what of a set-up was seen: b0 the VDC filled, b1 the colour RAM filled
+    int ed_seq;                                         // the last ACT_SEQ looked at for it
+    uint32_t ed_ms;                                     // run_clock at the last frame that filled one of them
     int esc_want;                                       // T368 D8: the screen the KERNAL has to follow a choice by hand to (0 VIC, 1 VDC); -1: nothing to do
     uint32_t esc_ms;                                    // run_clock at the choice
     uint8_t esc_ok, esc_jiffy;                          // the editor waited at the last look, and the KERNAL's clock then
@@ -102,7 +106,7 @@ static C128State *c128_state(CoreCtx *c)
         memset(s, 0, sizeof(C128State));
         s->mon_seen = -1;
         s->auto_seen = -1;
-        s->act_seq = s->clk_seq = -1;
+        s->act_seq = s->clk_seq = s->ed_seq = -1;
         s->put_mode = -1;
         s->mon_row.ovr = s->d4080_row.ovr = s->d4080_seen = s->esc_want = -1;
         s->held = 1;
@@ -662,6 +666,49 @@ static void screen_follow(CoreCtx *c)
     }
 }
 
+// T368 D9: the KERNAL sets up its editor (CINT) at a reset and at RUN/STOP + RESTORE, reads the 40/80 key there and goes to that screen ($D7). It fills both text screens, the
+// colour RAM and the VDC's attributes within ED_GAP_MS of each other; run_key4080.sh measures it on the real KERNAL. The picture then goes to the KERNAL's screen once: with
+// Auto switch On always (both chips are written within 150 ms, which says nothing about the one that is used), with Auto switch Off only when the person has changed the key
+// since the last time.
+#define ED_VDC_MIN   20                                 // writes in one frame: the KERNAL makes 33, 127, 98 (the VDC fills its RAM itself) ...
+#define ED_CRAM_MIN  100                                // ... and 1000 in three, the first of them the VDC's last; 255 is the most a word tells
+#define ED_GAP_MS    200
+#define ED_DONE_MS   100                                // running time after the last filling frame: $D7 is final
+static void editor_follow(CoreCtx *c)
+{
+    C128State *s = c128_state(c);
+    const uint32_t now = run_clock(c);
+    if (c->io->rd(C128_STATUS) & 0x03) {                // C64 mode, the Z80: not the C128's KERNAL
+        s->ed_seen = 0;
+        return;
+    }
+    const int q = c->io->rd(C128_ACT_SEQ);
+    if (q != s->ed_seq) {
+        s->ed_seq = q;
+        const uint8_t f = (uint8_t)((c->io->rd(C128_ACT_VDC) >= ED_VDC_MIN ? 1 : 0) | (c->io->rd(C128_ACT_CRAM) >= ED_CRAM_MIN ? 2 : 0));
+        if (f) {
+            s->ed_seen = (uint8_t)(f | ((uint32_t)(now - s->ed_ms) <= ED_GAP_MS ? s->ed_seen : 0));
+            s->ed_ms = now;
+        }
+    }
+    if (s->ed_seen != 3 || (uint32_t)(now - s->ed_ms) < ED_DONE_MS) {
+        return;
+    }
+    s->ed_seen = 0;
+    if (!s->key_new && !auto_on(c)) {
+        return;
+    }
+    s->key_new = 0;
+    uint8_t mode = 0;
+    c->io->ram_read(K_MODE, &mode, 1);
+    const int w = mode >> 7;
+    act_reset(s, w);
+    if (w != (c->io->rd(C128_MON_SEL) & 1)) {
+        show_chip(c, w);
+        printf("[c128] the KERNAL is on the %d-column screen: the picture goes there\n", w ? 80 : 40);
+    }
+}
+
 static int op_set_monitor(CoreCtx *c, const OpArgs &a, OpOut &)
 {
     bool by_hand = false;
@@ -808,6 +855,9 @@ static int op_set_d4080(CoreCtx *c, const OpArgs &a, OpOut &)
     C128State *s = c128_state(c);
     int v = row_chosen(c, KEY_D4080, s->d4080_row, a.i(0) ? 1 : 0);
     c->io->wr(C128_D4080, (uint8_t)v);
+    if (!s->held && v != s->d4080_seen) {
+        s->key_new = 1;
+    }
     s->d4080_seen = v;
     row_show(c, KEY_D4080, s->d4080_row, v);
     return OPE_OK;
@@ -1487,6 +1537,7 @@ static int c128_release(CoreCtx *c, char *, int)
     show_chip(c, v);
     s->auto_seen = -1;
     act_reset(s, v);
+    s->ed_seen = 0;
     s->held = 0;
     c->io->wr(C128_DBG_CLR, 1);                         // the frame meter starts from here (the first frames after a reset are not counted either)
     c->io->mode_reset(false);
@@ -1652,11 +1703,13 @@ static int op_service(CoreCtx *c, const OpArgs &, OpOut &o)
         v = c->io->rd(C128_D4080) & 1;
         if (v != c128_state(c)->d4080_seen) {
             c128_state(c)->d4080_seen = v;
+            c128_state(c)->key_new = 1;                 // the 40/80 key of the keyboard
             row_show(c, KEY_D4080, c128_state(c)->d4080_row, v);
         }
         if (c->video && c->video->picture() == 0) {
             c128_rows(c);
         }
+        editor_follow(c);
         if (auto_on(c)) {
             auto_follow(c);
         }
