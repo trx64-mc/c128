@@ -19,7 +19,7 @@ module layer2_c128 #(
     output wire IEC_RESET_O,
     input  wire IEC_SRQ_I,
     output wire IEC_SRQ_O,
-    output reg  [24:0] VDC_AV_O = 25'd0,        // T368 (sys_clk): the VDC's newest picture for the A/V port's scan-out: {show it while the layer shows the VIC, 480 rows (else 400), DDR2 address 26:4}
+    output wire [24:0] VDC_AV_O,                // T368 (sys_clk): the VDC's newest picture for the A/V port's scan-out: {show it while the layer shows the VIC, 480 rows (else 400), DDR2 address 26:4}
     output wire SLOT_ADDRDIR,
     output wire SLOT_ADDROEn,
     output wire SLOT_BA,
@@ -407,10 +407,12 @@ module layer2_c128 #(
     // T368: the address of the newest complete VDC picture. FB_BASE / FB_STRIDE are quasi static (the application's, cpu_clk); pw_latest is sys_clk's.
     // The scan-out takes the word at its frame start; the writer comes back to that buffer two pictures later
     (* ASYNC_REG = "TRUE" *) reg [1:0] avv_s = 2'b00;
+    reg  [24:0] vdc_av_r = 25'd0;
+    assign VDC_AV_O = vdc_av_r;
     wire [26:4] av_step = pw_latest[1] ? {rg_fb_stride[25:4], 1'b0} : pw_latest[0] ? rg_fb_stride[26:4] : 23'd0;
     always @(posedge sys_clk) begin
         avv_s    <= {avv_s[0], rg_av_vdc};
-        VDC_AV_O <= {avv_s[1] && pw_latest[7], pw_latest[2], rg_fb_base[26:4] + av_step};
+        vdc_av_r <= {avv_s[1] && pw_latest[7], pw_latest[2], rg_fb_base[26:4] + av_step};
     end
     c128_keys keyl (.keys(c64_keys), .x_usb(x_usb), .keys_o(keys_m), .xkeys_o(xk_layer), .sp_caps(sp_caps), .sp_4080(sp_4080), .sp_mon(sp_mon));
 
