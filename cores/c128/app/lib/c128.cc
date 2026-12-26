@@ -25,8 +25,11 @@
 #include "picture.h"
 #include "hotkeys.h"
 #include "mousesink.h"
+#include "cfgfile.h"
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 // ---- the machine's state in the application ------------------------------------------------------------------------------------
 // The ROM set (T185): the standard image the person supplied is kept whole (`std`); the JiffyDOS kit files are read when the machine starts with the
@@ -47,12 +50,18 @@ struct C128State {
     int auto_seen;                                      // C64 mode: 0 once the VIC has been put up (a flip by hand then stays); -1: not in C64 mode / none yet
     int act_seq;                                        // Auto: the last ACT_SEQ taken in; -1: none yet
     uint8_t den_prev;                                   // DEN of the frame before (a frame that turns the screen on counts for the VIC)
-    uint32_t t_last[2];                                 // Auto: when chip 0 (VIC) / 1 (VDC) last showed activity (now_ms), valid if t_has
+    uint32_t run_ms;                                    // Auto: the time the machine has run (run_clock); every time of the watching below is on this clock
+    uint32_t clk_wall;                                  // now_ms at the last frame run_clock saw
+    int clk_seq;                                        // ACT_SEQ of that frame
+    uint32_t t_last[2];                                 // Auto: when chip 0 (VIC) / 1 (VDC) last showed activity, valid if t_has
     uint8_t t_has[2];
     int used;                                           // Auto: the chip the program uses (0 VIC, 1 VDC), apart from the picture shown (T368 D4)
     uint32_t used_ms;                                   // when `used` last changed (or the watching started): activity counts only after it
     LiveRow mon_row, d4080_row;                         // T368: "Picture shown" (stored = the picture at the start and after a reset) and the 40/80 DISPLAY key
     int d4080_seen;                                     // the D4080 value the row follows; -1: none yet
+    int esc_want;                                       // T368 D8: the screen the KERNAL has to follow a choice by hand to (0 VIC, 1 VDC); -1: nothing to do
+    uint32_t esc_ms;                                    // run_clock at the choice
+    uint8_t esc_ok, esc_jiffy;                          // the editor waited at the last look, and the KERNAL's clock then
     uint8_t held;                                       // between init and release: the settings are written by the start, not by the person
     uint32_t hash_ms;                                   // when the VIC picture was last sampled
     uint32_t hash, hash_frames;                         // its hash and the capture's frame counter then
@@ -60,7 +69,7 @@ struct C128State {
     // c128.auto_diag (board diagnostic, read-only): the last frame's words and counters since the last act_reset
     uint8_t dg_v, dg_cr, dg_d, dg_f;                    // the last ACT words taken in
     uint32_t dg_st;                                     // the last STILL_STATUS read by act_hash
-    uint32_t dg_hchg;                                   // now_ms of the last hash change
+    uint32_t dg_hchg;                                   // when the hash last changed
     uint32_t n_fr, n_fr_vdc, n_mark_vic, n_mark_vdc;    // frames taken, frames with VDC writes, VIC marks (registers/colour RAM), VDC marks
     uint32_t n_hs, n_hchg, n_hdrop, n_hnonew, n_hinv;   // hash samples taken, changes, dropped (ring overtook), skipped (no new frame), skipped (no capture valid)
     uint32_t dbg_t, dbg_h, dbg_m, dbg_w, dbg_fmin, dbg_fmax;     // the console line of the counters (debug_line)
@@ -93,9 +102,9 @@ static C128State *c128_state(CoreCtx *c)
         memset(s, 0, sizeof(C128State));
         s->mon_seen = -1;
         s->auto_seen = -1;
-        s->act_seq = -1;
+        s->act_seq = s->clk_seq = -1;
         s->put_mode = -1;
-        s->mon_row.ovr = s->d4080_row.ovr = s->d4080_seen = -1;
+        s->mon_row.ovr = s->d4080_row.ovr = s->d4080_seen = s->esc_want = -1;
         s->held = 1;
         c->state = s;
     }
@@ -224,9 +233,71 @@ static void row_show(CoreCtx *c, const char *key, LiveRow &r, int v)
     }
 }
 
-// The operation of a live row got `v`: what to write. A choice (a set of the row stands behind it) is the new stored value; "Reset to host defaults" leaves the
-// override in force and applies it, there the default is meant.
-static int row_chosen(CoreCtx *c, const char *key, LiveRow &r, int v)
+// The settings' own value of row i. value() does not show it behind an override, and an operation is not told where its value came from ("Load settings", "Discard" and "Reset
+// to host defaults" run it too), so the override goes: Settings::restore with the core value the item has. That value is the one of the .cfg while nothing waits for a save,
+// else what a set() hands out as the one before it. Auto Save is off meanwhile, so no file is written; only with a medium that took no write it stays on, as a set() that waits
+// for a save would then be told as unsaved.
+struct RowFile { const char *store; const Setting *s; int v; };
+static void row_file_item(void *user, const char *store, const char *key, const char *value)
+{
+    RowFile *f = (RowFile *)user;
+    if (strcasecmp(store, f->store) || strcasecmp(key, f->s->key)) {
+        return;
+    }
+    for (int pass = 0; pass < 2; pass++) {              // as Settings reads a label: exact, then without the note in brackets
+        for (int v = 0; v < f->s->nvalues; v++) {
+            if (pass ? cfgfile_label_head_equal(f->s->values[v], value) : cfgfile_label_equal(f->s->values[v], value)) {
+                f->v = v;
+                return;
+            }
+        }
+    }
+}
+static int row_own(CoreCtx *c, int i, int kept)
+{
+    Settings *st = c->settings;
+    Settings::Prior p = { -1, -1, st->item_held(i) };
+    const int autosave = st->autosave();
+    const bool own = st->layer(i) == Settings::L_CORE, in_file = !st->dirty() && st->saving_possible();
+    if (!own || st->dirty() || in_file) {
+        st->set_autosave(0);
+    }
+    if (own) {
+        if (!in_file) {
+            st->set(i, st->value(i));
+            st->take_prior(i, &p);
+        } else {
+            const int max = 16384;                      // the size Settings reads
+            char *text = (char *)malloc(max);
+            int n = text ? c->fs->load(st->path(), text, max) : -1;
+            RowFile f = { c->desc->store, &st->item(i), kept };
+            if (n > 0) {
+                cfgfile_parse(text, n, row_file_item, &f);
+            }
+            free(text);
+            p.core = (int16_t)f.v;
+        }
+        p.ovr = -1;
+    }
+    st->restore(i, p);
+    st->set_autosave(autosave);
+    return st->value(i);
+}
+
+// "Reset to host defaults" leaves no setting with a value of the core's own.
+static bool rows_all_reset(CoreCtx *c)
+{
+    for (int i = 0; i < c->settings->count(); i++) {
+        if (c->settings->layer(i) == Settings::L_CORE) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The operation of a live row got `v`: what to write. A choice (a set of the row stands behind it) is the new stored value. Without one the settings were loaded or reset: the
+// stored value is asked for again, and after a reset it is the one to write.
+static int row_chosen(CoreCtx *c, const char *key, LiveRow &r, int v, bool *by_hand = 0)
 {
     int i = c->settings ? c->settings->find(key) : -1;
     if (i < 0 || c128_state(c)->held || c->settings->value(i) != v) {
@@ -235,9 +306,17 @@ static int row_chosen(CoreCtx *c, const char *key, LiveRow &r, int v)
     Settings::Prior p;
     if (c->settings->take_prior(i, &p)) {
         r.ovr = -1;
+        if (by_hand) {
+            *by_hand = true;
+        }
+    } else if (r.ovr == v && r.gen == c->settings->generation()) {
+        const int own = row_own(c, i, r.stored);
+        r.ovr = -1;
+        row_stored(c, key, r);
+        return rows_all_reset(c) ? own : v;
     }
-    int st = row_stored(c, key, r);
-    return c->settings->layer(i) == Settings::L_DEFAULT ? st : v;
+    row_stored(c, key, r);
+    return v;
 }
 
 // T368 D6: one analogue out. "Same as HDMI": the VDC comes from the pixel layer, the VIC is its own 15 kHz raster (T259 D25). "The other chip": the VIC's raster while HDMI
@@ -272,14 +351,16 @@ static void follow_picture(CoreCtx *c, int mon80)
     }
 }
 
-// Auto switch (T194 D12, T368 D4): the app watches which chip the PROGRAM uses (`used`), apart from the picture shown. `used` changes when the other chip showed activity
-// after the last change of `used` AND the used one has been quiet for the switch time (its own last activity, or the last change if later). Only a change of `used` moves
-// the picture, so a choice by hand (the row, the hotkey, the monitor key) stays until the program changes its chip. Activity:
+// Auto switch (T194 D12, T368 D4): the app watches which chip the PROGRAM uses (`used`), apart from the picture shown. `used` changes when the used chip has been quiet for
+// the switch time (since its own last activity, or the last change if later) AND the other one was active after it, by more than ACT_LATER_MS. Only a change of `used` moves
+// the picture, so a choice by hand (the row, the hotkey, the monitor key) stays until the program changes its chip. Only time in which the machine runs counts (run_clock). Activity:
 //   VDC: the CPU's writes to its data register in a frame (c128_act.v, ACT_VDC; its hardware cursor blinks without writes, so no picture hash);
 //   VIC: colour RAM writes, VIC register writes above ACT_VIC_IDLE per frame, or a change of the hash of the captured VIC picture (act_hash, every HASH_MS).
 // Both chips active: the used one is never quiet, so nothing flips. C64 mode uses the VIC and shows it once, Z80 mode leaves both.
 #define ACT_VIC_IDLE 40                                 // VIC register writes per frame the KERNAL's IRQ makes by itself: 23, constant, at READY in 80 columns (sim 2026-11-09, T140 18); with margin
 #define HASH_MS 100                                     // the VIC picture is sampled this often
+#define ACT_LATER_MS 150                                // both chips written at the same moment are not "the other one later": a change of the picture is seen up to HASH_MS and a service late
+#define RUN_STEP_MS 100                                 // the most run_clock advances from one frame it sees to the next
 #define HASH_ROW_STEP 4                                 // every 4th row of the capture: a character cell is 8 rows, so a changed cell still shows in one of them
 #define C128_STILL_ROW_BYTES 208                        // T194 D4: 13 words of 16 bytes per row
 // The capture lies in the application's DDR2 window (0x01000000-0x01FFFFFF): STILL_BASE (gateware default 0x05050000) is above what the RISC-V can address, so the
@@ -299,6 +380,21 @@ static bool auto_on(CoreCtx *c)
     return i < 0 || c->settings->value(i) != 0;
 }
 
+// The time the machine has run: it advances with the VIC's frames (ACT_SEQ), which stand while the machine is held (Pause). The service does not run while the menu is open,
+// so a gap counts as RUN_STEP_MS at most.
+static uint32_t run_clock(CoreCtx *c)
+{
+    C128State *s = c128_state(c);
+    int q = c->io->rd(C128_ACT_SEQ);
+    if (q != s->clk_seq) {
+        uint32_t t = c->io->now_ms(), d = t - s->clk_wall;
+        s->run_ms += d < RUN_STEP_MS ? d : RUN_STEP_MS;
+        s->clk_wall = t;
+        s->clk_seq = q;
+    }
+    return s->run_ms;
+}
+
 static void act_mark(C128State *s, int chip, uint32_t now)
 {
     s->t_last[chip] = now;
@@ -306,10 +402,10 @@ static void act_mark(C128State *s, int chip, uint32_t now)
 }
 
 // Start of the watching (start, reset, Auto switch turned on): nothing seen yet, the program is taken to use the chip that is shown.
-static void act_reset(C128State *s, int shown, uint32_t now)
+static void act_reset(C128State *s, int shown)
 {
     s->used = shown;
-    s->used_ms = now;
+    s->used_ms = s->run_ms;
     s->act_seq = -1;
     s->t_has[0] = s->t_has[1] = 0;
     s->hash_ok = 0;
@@ -431,8 +527,8 @@ static void auto_eval(CoreCtx *c, uint32_t now, uint8_t st, AutoEval *e)
     C128State *s = c128_state(c);
     e->st = st;                                         // the caller's read: auto_follow decides on the value it read before act_poll/act_hash
     e->other = 1 - s->used;
-    e->other_active = s->t_has[e->other] && (int32_t)(s->t_last[e->other] - s->used_ms) > 0;
     e->qfrom = (s->t_has[s->used] && (int32_t)(s->t_last[s->used] - s->used_ms) > 0) ? s->t_last[s->used] : s->used_ms;
+    e->other_active = s->t_has[e->other] && (int32_t)(s->t_last[e->other] - e->qfrom) > ACT_LATER_MS;
     e->used_quiet = (uint32_t)(now - e->qfrom) >= act_switch_ms(c);
     e->w = auto_decide(e->st & 0x01, e->st & 0x02, s->used, e->other_active, e->used_quiet);
 }
@@ -440,7 +536,7 @@ static void auto_eval(CoreCtx *c, uint32_t now, uint8_t st, AutoEval *e)
 static void auto_follow(CoreCtx *c)
 {
     C128State *s = c128_state(c);
-    uint32_t now = c->io->now_ms();
+    uint32_t now = run_clock(c);
     uint8_t st = c->io->rd(C128_STATUS);
     act_poll(c, now);
     if (!(st & 0x03)) {
@@ -467,17 +563,17 @@ static void auto_follow(CoreCtx *c)
     }
 }
 
-// c128.auto_diag: one line to read on the board while Auto is watching (GET /v1/state/c128.auto_diag). Ages are "now - last activity" in ms (-1: none since the last
-// reset / switch). shown 0 = VIC (40), 1 = VDC (80). dec: what auto_decide returns now (-2 leave, -1.. 0/1 the picture).
+// c128.auto_diag: one line to read on the board while Auto is watching (GET /v1/state/c128.auto_diag). Ages are "now - last activity" in ms of running time (-1: none since the last
+// reset). shown 0 = VIC (40), 1 = VDC (80). dec: what auto_decide returns now (-2 leave, -1.. 0/1 the picture).
 //   auto on|off, sw = switch time ms, since_sw = now - last change of `used`, vic_age / vdc_age, quiet = the used one has been quiet for sw, oth = the other was
-//   active after the last change, last frame words vic/cram/vdc/flags(DEN) with the frame number seq, fr = frames taken, frv = frames with VDC writes,
+//   active after it, last frame words vic/cram/vdc/flags(DEN) with the frame number seq, fr = frames taken, frv = frames with VDC writes,
 //   mv / md = VIC / VDC marks, hash ok / value / frame counter hf / change count hc and its age hc_age, hs samples, drop (ring overtook), nonew, inv (no capture),
 //   still = raw STILL_STATUS (b0 valid, b1 60 Hz, b3:2 slot, b31:8 frames), used = the chip the program uses (0 = VIC, 1 = VDC).
 static char diag_buf[512];
 static const char *state_auto_diag(CoreCtx *c)
 {
     C128State *s = c128_state(c);
-    uint32_t now = c->io->now_ms();
+    uint32_t now = s->run_ms;
     AutoEval e;
     auto_eval(c, now, c->io->rd(C128_STATUS), &e);
     long va = s->t_has[0] ? (long)(uint32_t)(now - s->t_last[0]) : -1;
@@ -495,9 +591,85 @@ static const char *state_auto_diag(CoreCtx *c)
     return diag_buf;
 }
 
+// T368 D8 (the owner): a picture chosen by hand takes the typing with it. The KERNAL's own ESC X swaps its screens; the two keys go into its keyboard buffer, as the typed start
+// does (c128_prg.h), and only while its screen editor waits for a key: a program that runs never gets them. ESC is taken in quote and insert mode too, and what is typed
+// already stays where it is, as with ESC X by hand. Variables: the C128's memory map (Programmer's Reference Guide), in RAM block 0; run_escx.sh reads them on the real KERNAL.
+#define ESC_WAIT_MS  500                                // running time the editor has to be seen waiting in, after the choice
+#define K_ZP         0x3C                               // the bytes $3C..$F0 are read in one piece
+#define K_ZP_N       (0xF1 - K_ZP)
+#define K_CURLIN_HI  0x3C                               // $FF: BASIC's direct mode
+#define K_RUNMOD     0x7F                               // 0: no BASIC program runs or loads
+#define K_MSGFLG     0x9D                               // $80 BASIC's direct mode, $C0 the monitor, 0 a program
+#define K_JIFFY      0xA2                               // the clock the KERNAL's interrupt counts: it stands when page 0 was moved ($D507) or the interrupt is a program's
+#define K_NDX        0xD0                               // keys in the buffer
+#define K_KYNDX      0xD1                               // characters of a function key still to come
+#define K_CRSW       0xD6                               // not 0: a line is being read from the screen
+#define K_MODE       0xD7                               // b7: the active screen is the 80-column one
+#define K_LSTCHR     0xF0                               // the last character printed; ESC: the next one is its letter
+#define K_PAUSE      0x0A21                             // NO SCROLL holds the output
+#define K_BLNSW      0x0A27                             // 0: the 40-column cursor blinks (it does only while the editor waits)
+#define VDC_R10      0xE10A                             // read-back of the VDC's register 10: b6:5 = 01 is no cursor (it has one only while the editor waits)
+
+static void screen_wanted(CoreCtx *c, int w)
+{
+    C128State *s = c128_state(c);
+    s->esc_want = s->held ? -1 : w;
+    s->esc_ms = s->run_ms;
+    s->esc_ok = 0;
+}
+
+static void screen_follow(CoreCtx *c)
+{
+    C128State *s = c128_state(c);
+    if (s->esc_want < 0) {
+        return;
+    }
+    const uint8_t st = c->io->rd(C128_STATUS);
+    if ((st & 0x03) || cbm_run_pending(&s->run) || (uint32_t)(run_clock(c) - s->esc_ms) > ESC_WAIT_MS) {
+        s->esc_want = -1;                               // C64 mode, the Z80, a typed start, or something runs: only the picture changed
+        return;
+    }
+    if (st & C128_ST_HELD) {
+        return;
+    }
+    uint8_t z[K_ZP_N], pause = 1, blnsw = 1;
+    c->io->ram_read(K_ZP, z, sizeof(z));
+    c->io->ram_read(K_PAUSE, &pause, 1);
+    c->io->ram_read(K_BLNSW, &blnsw, 1);
+#define ZP(a) z[(a) - K_ZP]
+    const int active = ZP(K_MODE) >> 7;
+    const bool direct = ZP(K_MSGFLG) == 0xC0 || (ZP(K_MSGFLG) == 0x80 && ZP(K_RUNMOD) == 0 && ZP(K_CURLIN_HI) == 0xFF);
+    const bool cursor = active ? (c->io->rd(VDC_R10) & 0x60) != 0x20 : blnsw == 0;
+    const bool waits = direct && cursor && !ZP(K_NDX) && !ZP(K_KYNDX) && !ZP(K_CRSW) && !pause && ZP(K_LSTCHR) != 0x1B;
+    const uint8_t jiffy = ZP(K_JIFFY);
+#undef ZP
+    if (!waits) {
+        s->esc_ok = 0;
+    } else if (!s->esc_ok) {
+        s->esc_ok = 1;
+        s->esc_jiffy = jiffy;
+    } else if (jiffy != s->esc_jiffy) {                 // it waits, and the KERNAL's interrupt runs on this page 0
+        if (active != s->esc_want) {
+            static const uint8_t keys[2] = { 0x1B, 'X' };
+            CbmPrgParams p;
+            c128_prg_params(&p);
+            const uint8_t n = sizeof(keys);
+            c->io->ram_write(p.kbd_buffer, keys, n);
+            c->io->ram_write(p.kbd_count, &n, 1);
+            printf("[c128] the typing goes to the %d-column screen (ESC X)\n", s->esc_want ? 80 : 40);
+        }
+        s->esc_want = -1;
+    }
+}
+
 static int op_set_monitor(CoreCtx *c, const OpArgs &a, OpOut &)
 {
-    show_chip(c, row_chosen(c, KEY_MON, c128_state(c)->mon_row, a.i(0) ? 1 : 0));
+    bool by_hand = false;
+    int v = row_chosen(c, KEY_MON, c128_state(c)->mon_row, a.i(0) ? 1 : 0, &by_hand);
+    show_chip(c, v);
+    if (by_hand) {
+        screen_wanted(c, v);
+    }
     return OPE_OK;
 }
 static const ArgSpec mon_arg[] = { ARG_INT("value", 0, 1) };
@@ -505,7 +677,7 @@ static const ArgSpec mon_arg[] = { ARG_INT("value", 0, 1) };
 // Auto switch on: the watching starts now. Off: nothing is read. The time is read when the decision is made.
 static int op_set_auto(CoreCtx *c, const OpArgs &, OpOut &)
 {
-    act_reset(c128_state(c), c->io->rd(C128_MON_SEL) & 1, c->io->now_ms());
+    act_reset(c128_state(c), c->io->rd(C128_MON_SEL) & 1);
     return OPE_OK;
 }
 static int op_set_auto_time(CoreCtx *, const OpArgs &, OpOut &)
@@ -527,6 +699,7 @@ static int op_toggle_picture(CoreCtx *c, const OpArgs &, OpOut &o)
 {
     int w = 1 - (c->io->rd(C128_MON_SEL) & 1);
     show_chip(c, w);
+    screen_wanted(c, w);
     snprintf(o.msg, (size_t)o.msglen, "Picture %s", w ? "80 columns" : "40 columns");
     return OPE_OK;
 }
@@ -1292,6 +1465,7 @@ static int c128_init(CoreCtx *c, char *, int)
     cbm_run_clear(&c128_state(c)->run);                 // a reset ends a typed start that was still waiting for READY
     c->io->mode_reset(true);
     c128_state(c)->held = 1;
+    c128_state(c)->esc_want = -1;
     follow_mode(c, false);
     if (c->drive) {
         ((CbmDrive *)c->drive)->machine_reset();        // T170 F1 (#278): drive A resets with the machine, also when the menu holds both (a reset from the menu)
@@ -1312,7 +1486,7 @@ static int c128_release(CoreCtx *c, char *, int)
     }
     show_chip(c, v);
     s->auto_seen = -1;
-    act_reset(s, v, c->io->now_ms());
+    act_reset(s, v);
     s->held = 0;
     c->io->wr(C128_DBG_CLR, 1);                         // the frame meter starts from here (the first frames after a reset are not counted either)
     c->io->mode_reset(false);
@@ -1338,7 +1512,7 @@ static int c128_cold_start(CoreCtx *c, char *msg, int msglen)
             return 1;
         }
     }
-    { C128State *st = c128_state(c); st->auto_seen = -1; act_reset(st, 0, c->io->now_ms()); }
+    { C128State *st = c128_state(c); st->auto_seen = -1; act_reset(st, 0); }
     c128_state(c)->mon_seen = -1;                       // MON_SEL is 0 again: the picture layer follows the register at the next service
     return 0;
 }
@@ -1473,6 +1647,7 @@ static int op_service(CoreCtx *c, const OpArgs &, OpOut &o)
         int v = c->io->rd(C128_MON_SEL) & 1;
         if (v != c128_state(c)->mon_seen) {
             follow_picture(c, v);
+            screen_wanted(c, v);                        // the monitor key
         }
         v = c->io->rd(C128_D4080) & 1;
         if (v != c128_state(c)->d4080_seen) {
@@ -1485,6 +1660,7 @@ static int op_service(CoreCtx *c, const OpArgs &, OpOut &o)
         if (auto_on(c)) {
             auto_follow(c);
         }
+        screen_follow(c);
     }
     mouse_sink_pace(c);                        // T269: the USB mouse as a 1351 on the POT registers (the core's service is its own, so the base's media.poll does not run)
     o.more = cbm1541_service(c);

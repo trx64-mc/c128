@@ -66,6 +66,7 @@ struct C128Io : FakeIo {
     uint32_t chr_addr = 0;
     bool chr_deaf = false;                // the store takes no writes
     int chr_writes = 0, dbg_clears = 0;
+    uint8_t vdc_r10 = 0x20;               // the read-back of the VDC's register 10 (cursor off)
     struct Dw { uint32_t off, n; };
     std::vector<Dw> dw;
     DriveModel dm;                        // drive A as the cbm1541 library sees it (the drive ROM area, the type register)
@@ -93,6 +94,7 @@ struct C128Io : FakeIo {
         }
         if (off >= 0x50 && off <= 0x53) return (uint8_t)(rom_base >> (8 * (off - 0x50)));
         if (off == 0x30) return (stopped ? 0x08 : 0x00) | status_bits;
+        if (off == 0x10A) return vdc_r10;
         if (off == 0x90) return (uint8_t)chr_addr;
         if (off == 0x91) return (uint8_t)(chr_addr >> 8);
         if (off == 0x92) { uint8_t b = chr[chr_addr & 8191]; chr_addr = (chr_addr + 1) & 8191; return b; }
@@ -634,6 +636,7 @@ int main()
         Rig r;
         uint8_t seq = 0, pic = 0;
         uint32_t frames = 0;
+        bool kernal = false;                                                // the KERNAL's interrupt counts its clock ($A2)
         void start(int shown, int auto_on = 1, int tsel = 1)
         {
             r.image();
@@ -652,11 +655,29 @@ int main()
                 r.io.delay_ms(20);
                 r.io.e[0xD0] = (uint8_t)vic; r.io.e[0xD1] = (uint8_t)cram; r.io.e[0xD2] = (uint8_t)vdc; r.io.e[0xD3] = (uint8_t)den; r.io.e[0xD4] = ++seq;
                 frames++;
+                if (kernal) r.io.ram[0xA2]++;
                 r.io.regs[0x69] = (uint8_t)frames; r.io.regs[0x6A] = (uint8_t)(frames >> 8);
                 if (newpic) { r.io.ddr[0xCC0000 + 5] = ++pic; }
                 OpResult rr;
                 CHECK_EQ(ops_call(&r.c, "c128.service", 0, 0, &rr), OPE_OK);
             }
+        }
+        void menu(int ms) { r.io.delay_ms(ms); }                           // the menu is open: the machine stands and the service does not run
+        void pause(int ms)                                                  // Pause with the menu closed: the service runs, no frame ends
+        {
+            for (int t = 0; t < ms; t += 20) {
+                r.io.delay_ms(20);
+                OpResult rr;
+                CHECK_EQ(ops_call(&r.c, "c128.service", 0, 0, &rr), OPE_OK);
+            }
+        }
+        void stand(int how, int ms) { if (how) pause(ms); else menu(ms); }
+        void hotkey() { char line[64]; HkLoop lp; CHECK(lp.perform(&r.c, 1u << HKA_CORE, line, sizeof(line))); }
+        int moves(int ms, int vic, int cram, int vdc, bool newpic)          // go(), and how often the picture changed
+        {
+            int n = 0, was = mon();
+            for (int t = 0; t < ms; t += 20) { go(20, vic, cram, vdc, newpic); n += mon() != was; was = mon(); }
+            return n;
         }
     };
     {   // idle READY in 80 columns stays 80: the IRQ's 23 register writes, a still capture, the VDC written now and then
@@ -787,6 +808,74 @@ int main()
         CHECK_EQ(u.mon(), 0);
         CHECK_EQ(u.r.vid->picture(), 1);
     }
+    // T368 D4: a standing machine is no quiet program (how 0: the menu is open for 10 s, 1: Pause for 10 s)
+    for (int how = 0; how < 2; how++) {
+        {   // a VIC program that wrote to the VDC once: no choice by hand
+            Run u; u.start(0);
+            u.go(1000, 23, 90, 0, true); u.go(20, 23, 90, 5, true); u.go(2000, 23, 90, 0, true);
+            u.stand(how, 10000);
+            CHECK_EQ(u.moves(5000, 23, 90, 0, true), 0);
+            CHECK_EQ(u.mon(), 0);
+        }
+        {   // the same program, the VDC chosen by the hotkey, then the menu: the choice stays
+            Run u; u.start(0);
+            u.go(1000, 23, 90, 0, true); u.go(20, 23, 90, 5, true); u.go(2000, 23, 90, 0, true);
+            u.hotkey();
+            CHECK_EQ(u.mon(), 1);
+            u.stand(how, 10000);
+            CHECK_EQ(u.moves(5000, 23, 90, 0, true), 0);
+            CHECK_EQ(u.mon(), 1);
+            u.r.set("Picture shown", 0); u.r.apply("Picture shown");        // and by the row, in the menu
+            u.r.set("Picture shown", 1); u.r.apply("Picture shown");
+            u.stand(how, 10000);
+            CHECK_EQ(u.moves(5000, 23, 90, 0, true), 0);
+            CHECK_EQ(u.mon(), 1);
+        }
+        for (int first = 0; first < 2; first++) {   // a program that writes to both chips, all the time
+            Run u; u.start(first);
+            u.go(2000, 23, 90, 10, true);
+            u.stand(how, 10000);
+            CHECK_EQ(u.moves(5000, 23, 90, 10, true), 0);
+            u.hotkey();
+            u.stand(how, 10000);
+            CHECK_EQ(u.moves(5000, 23, 90, 10, true), 0);
+            CHECK_EQ(u.mon(), 1 - first);
+        }
+        {   // the quiet time goes on after it: 600 ms before, the rest after
+            Run u; u.start(1);
+            u.go(2000, 23, 0, 40); u.go(600, 23, 120, 0, true);
+            u.stand(how, 10000);
+            u.go(200, 23, 120, 0, true);
+            CHECK_EQ(u.mon(), 1);
+            u.go(300, 23, 120, 0, true);
+            CHECK_EQ(u.mon(), 0);
+        }
+        {   // a reset: the start picture, and the switch time counts from the frames after it
+            Run u; u.start(0);
+            u.go(2000, 23, 0, 40);
+            CHECK_EQ(u.mon(), 1);
+            CHECK_EQ(ops_call(&u.r.c, "machine.cold_reset", 0, 0, &res), OPE_OK);
+            CHECK_EQ(u.mon(), 0);
+            u.stand(how, 10000);
+            u.go(800, 23, 0, 40);
+            CHECK_EQ(u.mon(), 0);
+            u.go(400, 23, 0, 40);
+            CHECK_EQ(u.mon(), 1);
+        }
+    }
+    {   // one old write to the VDC does not count for ever: the VIC program that goes quiet keeps its picture
+        Run u; u.start(0);
+        u.go(1000, 23, 90, 0, true); u.go(20, 23, 90, 5, true); u.go(2000, 23, 90, 0, true);
+        CHECK_EQ(u.moves(10000, 23, 0, 0, false), 0);
+        CHECK_EQ(u.mon(), 0);
+    }
+    for (int first = 0; first < 2; first++) {       // both chips written at the same moment every 2 s, quiet between
+        Run u; u.start(first);
+        int n = 0;
+        for (int i = 0; i < 10; i++) n += u.moves(40, 23, 90, 10, true) + u.moves(1960, 23, 0, 0, false);
+        CHECK_EQ(n, 0);
+        CHECK_EQ(u.mon(), first);
+    }
     {   // the hotkey's item and default key in the F8 list; C64 mode shows the VIC, Z80 mode leaves the picture
         CoreDesc o; static Setting store[SETTINGS_MAX];
         CHECK(!hk_extend(&c128_desc, &o, store));
@@ -854,6 +943,181 @@ int main()
         CHECK(st.reset_to_host());
         u.r.apply("Picture shown");
         CHECK_EQ(u.mon(), 0); CHECK_EQ(shown(), 0);
+    }
+    {   // T368 D8: a picture chosen by hand takes the typing with it: ESC X in the KERNAL's keyboard buffer, only while its editor waits for a key
+        struct Ed : Run {
+            uint8_t &m(int a) { return r.io.ram[a]; }
+            void waits(int screen)                                          // BASIC at READY, the cursor on `screen` (the values run_escx.sh reads on the real KERNAL)
+            {
+                kernal = true;
+                m(0x3C) = 0xFF; m(0x7F) = 0; m(0x9D) = 0x80; m(0xD0) = m(0xD1) = m(0xD6) = 0; m(0xD7) = screen ? 0x80 : 0; m(0xF0) = 0x0D; m(0x0A21) = 0;
+                m(0x0A27) = screen ? 1 : 0; r.io.vdc_r10 = screen ? 0x60 : 0x20;
+                m(0x034A) = m(0x034B) = 0;
+            }
+            void idle(int ms) { go(ms, 23, 0, 0); }
+            bool sent() { bool y = m(0xD0) == 2 && m(0x034A) == 0x1B && m(0x034B) == 'X'; if (y) m(0xD0) = m(0x034A) = m(0x034B) = 0; return y; }
+            bool untouched() { return !m(0x034A) && !m(0x034B); }
+        };
+        for (int first = 0; first < 2; first++) {
+            Ed u; u.start(first); u.waits(first); u.idle(200);
+            CHECK(u.untouched());                                           // the start and the settings send nothing
+            u.hotkey(); u.idle(100);                                        // the hotkey
+            CHECK_EQ(u.mon(), 1 - first);
+            CHECK(u.sent());
+            u.waits(1 - first); u.idle(3000);                               // the KERNAL has switched: nothing more, and nothing flips back
+            CHECK(u.untouched()); CHECK_EQ(u.mon(), 1 - first);
+            u.r.io.e[0x20] = (uint8_t)first; u.idle(100);                   // the monitor key
+            CHECK(u.sent());
+            u.waits(first); u.idle(1000);
+            u.r.set("Picture shown", 1 - first); u.r.apply("Picture shown");    // the row, in the menu: after it is closed
+            u.menu(5000);
+            CHECK(u.untouched());
+            u.idle(100);
+            CHECK(u.sent());
+            CHECK_EQ(u.mon(), 1 - first);
+        }
+        {   // the KERNAL's screen is the chosen one already; the monitor; Pause; twice in a row
+            Ed u; u.start(0); u.idle(1000); u.waits(1); u.idle(100);
+            u.hotkey(); u.idle(1000);
+            CHECK_EQ(u.mon(), 1); CHECK(u.untouched());
+            u.m(0x9D) = 0xC0; u.m(0x7F) = 0x80; u.m(0x3C) = 3;              // the monitor, called by a program: its own direct input
+            u.hotkey(); u.idle(100);
+            CHECK(u.sent());
+            u.waits(0);
+            u.hotkey(); u.r.io.stopped = true; u.pause(5000);
+            CHECK(u.untouched());
+            u.r.io.stopped = false; u.idle(100);
+            CHECK(u.sent());
+            u.waits(1);
+            u.hotkey(); u.hotkey(); u.idle(1000);                           // there and back at once
+            CHECK(u.untouched());
+        }
+        struct No { const char *name; int addr; int value; };
+        const No nos[] = {
+            { "a program runs, also at INPUT or GETKEY", 0x9D, 0x00 }, { "a program runs (RUNMOD)", 0x7F, 0x80 }, { "a program is loaded to run", 0x7F, 0x40 },
+            { "a program line", 0x3C, 0x00 }, { "a key in the buffer", 0xD0, 1 }, { "a function key's text", 0xD1, 3 }, { "a line is being read", 0xD6, 3 },
+            { "ESC was typed", 0xF0, 0x1B }, { "NO SCROLL", 0x0A21, 0x0D }, { "no cursor: a machine program", 0x0A27, 1 },
+        };
+        for (const No &n : nos) {
+            Ed u; u.start(0); u.waits(0); u.idle(100);
+            u.m(n.addr) = (uint8_t)n.value;
+            u.hotkey(); u.idle(1000);
+            if (!u.untouched()) printf("ESC X: %s\n", n.name);
+            CHECK(u.untouched());
+            CHECK_EQ(u.mon(), 1);
+            u.waits(0); u.idle(1000);                                       // later the editor waits: the choice is not remembered
+            CHECK(u.untouched());
+        }
+        {   // a key in the buffer that is taken within the time: then it goes
+            Ed u; u.start(0); u.waits(0); u.idle(100);
+            u.m(0xD0) = 1;
+            u.hotkey(); u.idle(200);
+            CHECK(u.untouched());
+            u.m(0xD0) = 0; u.idle(100);
+            CHECK(u.sent());
+        }
+        {   // no cursor on the 80-column screen; page 0 moved, or the interrupt a program's: the clock stands; C64 mode; the Z80; Auto switch's own change
+            Ed u; u.start(1); u.waits(1); u.r.io.vdc_r10 = 0x20; u.idle(100);
+            u.hotkey(); u.idle(1000);
+            CHECK(u.untouched());
+            Ed v; v.start(0); v.waits(0); v.kernal = false; v.idle(100);
+            v.hotkey(); v.idle(1000);
+            CHECK(v.untouched());
+            for (int b = 1; b < 3; b++) {
+                Ed w; w.start(0); w.waits(0); w.r.io.status_bits = (uint8_t)b; w.idle(100);
+                w.hotkey(); w.idle(1000);
+                CHECK(w.untouched()); CHECK_EQ(w.mon(), 1);
+            }
+            Ed x; x.start(0); x.waits(0);
+            x.go(3000, 23, 0, 40);
+            CHECK_EQ(x.mon(), 1); CHECK(x.untouched());
+            x.hotkey(); CHECK_EQ(ops_call(&x.r.c, "machine.cold_reset", 0, 0, &res), OPE_OK);    // a reset right after the choice
+            x.idle(1000);
+            CHECK(x.untouched());
+        }
+        {   // Auto switch and the ESC X: from 80 to 40 the VIC's cursor blinks, back to 80 before the switch time is over, then nothing: the picture stays
+            Ed u; u.start(1); u.waits(1); u.go(1000, 23, 0, 20);
+            u.hotkey(); u.idle(60); CHECK(u.sent()); u.waits(0);
+            u.go(20, 23, 1, 2, true); u.go(500, 23, 0, 0, true);
+            u.hotkey(); u.idle(60); CHECK(u.sent()); u.waits(1);
+            u.go(20, 23, 1, 2, true);
+            CHECK_EQ(u.moves(5000, 23, 0, 0, false), 0);
+            CHECK_EQ(u.mon(), 1);
+        }
+    }
+    {   // T368 D5: "Load settings" and "Discard" with the row showing another picture than the stored one: the next reset has what the settings hold then
+        const char *cfg = "/sd/cores/c128.cfg", *key = "Picture shown";
+        struct L { const char *name; int autosave, stored, shown; const char *file; int start; };       // the file is loaded; start: the picture after the reset
+        const L ls[] = {
+            { "the row at the shown value",                   2, 0, 1, "Picture shown=80 columns (VDC)\nDatasette port=Off\n", 1 },
+            { "the row at the stored value",                  2, 0, 1, "Picture shown=40 columns (VIC-IIe)\nDatasette port=Off\n", 0 },
+            { "without the row",                              2, 0, 1, "Datasette port=Off\n", 0 },
+            { "without the row, 80 stored",                   2, 1, 0, "Datasette port=Off\n", 1 },
+            { "Auto Save off, the row at the shown value",    0, 0, 1, "Picture shown=80 columns (VDC)\nDatasette port=Off\n", 1 },
+            { "Auto Save off, without the row",               0, 0, 1, "Datasette port=Off\n", 0 },
+            { "Auto Save off, without the row, 80 stored",    0, 1, 0, "Datasette port=Off\n", 1 },
+        };
+        for (const L &l : ls) {
+            Run u; u.start(0);
+            Settings &st = *u.r.c.settings;
+            u.r.set(key, l.stored); u.r.apply(key);
+            st.set_autosave(l.autosave);
+            u.hotkey();
+            CHECK_EQ(u.mon(), l.shown);
+            u.r.fs.put_text("/usb0/other.cfg", std::string("[C128 Settings]\n") + l.file);
+            const OpIn in = in_str("path", "/usb0/other.cfg");
+            CHECK_EQ(ops_call(&u.r.c, "settings.load_file", &in, 1, &res), OPE_OK);
+            CHECK_EQ(st.autosave(), l.autosave);
+            CHECK_EQ(st.dirty(), l.autosave != 2);
+            CHECK_EQ(st.value(st.find(key)), u.mon());                      // the row names the picture
+            CHECK_EQ(ops_call(&u.r.c, "machine.cold_reset", 0, 0, &res), OPE_OK);
+            if (u.mon() != l.start) printf("load: %s\n", l.name);
+            CHECK_EQ(u.mon(), l.start);
+            CHECK_EQ(st.value(st.find(key)), l.start);
+            if (l.autosave == 2) {
+                Settings b(c128_desc.settings, c128_desc.nsettings, c128_desc.store, &u.r.fs, cfg, 0);
+                b.load();
+                CHECK_EQ(b.value(b.find(key)), l.start);
+            }
+        }
+        {   // no value of the row anywhere: a file without it leaves the picture that is shown, the reset has the default
+            Rig r; r.image(); CHECK(r.boot());
+            r.io.e[0x20] = 1;
+            CHECK_EQ(ops_call(&r.c, "c128.service", 0, 0, &res), OPE_OK);
+            r.fs.put_text("/usb0/other.cfg", "[C128 Settings]\nDatasette port=Off\n");
+            const OpIn in = in_str("path", "/usb0/other.cfg");
+            CHECK_EQ(ops_call(&r.c, "settings.load_file", &in, 1, &res), OPE_OK);
+            CHECK_EQ(r.io.e[0x20], 1);
+            CHECK_EQ(ops_call(&r.c, "machine.cold_reset", 0, 0, &res), OPE_OK);
+            CHECK_EQ(r.io.e[0x20], 0);
+        }
+        for (int infile = 0; infile < 2; infile++) {    // Discard: the .cfg has 80 columns (or no such row: 40), the change that waits is the other one, the shown picture is the .cfg's again
+            Rig r; r.image();
+            r.fs.put_text(cfg, infile ? "[C128 Settings]\nPicture shown=80 columns (VDC)\n" : "[C128 Settings]\nDatasette port=Off\n");
+            r.st->load();
+            CHECK(r.boot());
+            CHECK_EQ(r.io.e[0x20], infile);
+            r.st->set_autosave(0);
+            r.set(key, 1 - infile); r.apply(key);
+            CHECK_EQ(r.io.e[0x20], 1 - infile);
+            r.io.e[0x20] = (uint8_t)infile;                                 // the monitor key
+            CHECK_EQ(ops_call(&r.c, "c128.service", 0, 0, &res), OPE_OK);
+            const std::string before = r.fs.text(cfg);
+            CHECK_EQ(ops_call(&r.c, "settings.discard", 0, 0, &res), OPE_OK);
+            CHECK(!r.st->dirty());
+            CHECK_EQ(r.st->autosave(), 0);
+            CHECK(r.fs.text(cfg) == before);
+            CHECK_EQ(ops_call(&r.c, "machine.cold_reset", 0, 0, &res), OPE_OK);
+            CHECK_EQ(r.io.e[0x20], infile);
+            CHECK_EQ(r.st->value(r.st->find(key)), infile);
+        }
+        {   // "Reset to host defaults" with the other picture up: the default at once, and no .cfg comes back
+            Run u; u.start(1);
+            u.hotkey(); u.hotkey();
+            CHECK_EQ(ops_call(&u.r.c, "settings.reset_to_host", 0, 0, &res), OPE_OK);
+            CHECK_EQ(u.mon(), 0);
+            CHECK(!u.r.fs.has(cfg));
+        }
     }
     {   // T368 S4, S5: an old .cfg gives the 40/80 DISPLAY key its value; the 40/80 key of the keyboard (F11) toggles the register and the row follows; a reset keeps the position
         Rig r;
