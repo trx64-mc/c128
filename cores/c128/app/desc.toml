@@ -3,7 +3,7 @@
 # core's C++: init, release, the operations of register_ops, the USB keyboard's held-key function (rawkeys) and the drive's media functions.
 # The gateware's facts are in the core's TOML A, gateware.toml: a register is written as the name of its property, "block.property", a reset value as "block.property.state"; tools/descrec.py makes the numbers of them (api.md 6.14.20).
 toml_a = "gateware.toml"
-machine_info = "40/80 DISPLAY"
+machine_info = "40/80 DISPLAY key"
 
 [restart]
 clear_ram = 65536                      # RAM block 0, what the RAM window reaches (block 1 and the VDC's RAM it does not)
@@ -378,14 +378,16 @@ into = 1
 at = 0x10000
 
 # ---- settings
+# the 40/80 DISPLAY key, live (T368 D3): a program reads it at any time, the KERNAL at a reset and at RUN/STOP + RESTORE. The key keeps the text it had when the row acted at the next reset,
+# so a stored .cfg keeps its value
 [[core_setting]]
 key = "40/80 DISPLAY (at next reset)"
-label = "40/80 DISPLAY"
+label = "40/80 DISPLAY key"
 values = ["40 columns", "80 columns"]
-when = "reset"
 apply = "c128.set_d4080"
 
-# the picture shown at the start and after a Reset: 0 = 40 columns (VIC-IIe), 1 = 80 columns (VDC) = MON_SEL b0
+# the picture on HDMI, 0 = 40 columns (VIC-IIe), 1 = 80 columns (VDC) = MON_SEL b0. The row shows the one that is shown (hotkey, monitor key, Auto switch); the .cfg holds the choice, the picture
+# at the start and after a Reset (T368 D5)
 [[core_setting]]
 key = "Picture shown"
 values = ["40 columns (VIC-IIe)", "80 columns (VDC)"]
@@ -402,6 +404,13 @@ key = "Auto switch time"
 values = ["0.5 s", "1 s", "2 s", "3 s"]
 default = 1
 apply = "c128.set_auto_time"
+
+# T368 D6: what the A/V port shows
+[[core_setting]]
+key = "A/V port picture"
+label = "Picture on A/V port"
+values = ["Same as HDMI", "The other chip"]
+apply = "c128.set_av_picture"
 
 [[core_setting]]
 key = "Joystick ports"
@@ -507,6 +516,25 @@ values = ["6581", "8580"]
 default = 0
 when = "live"
 apply = "c128.set_sid2_model"
+
+# T368 D1: the level of the 4 bit samples a program plays through $D418, per SID, with trx64u's names and values. Auto: by the model (6581 full, 8580 none, as the chips)
+[[core_setting]]
+key = "SID 1 Digis Level"
+label = "reDIP:SID 1 digi level"
+group = "audio"
+values = ["Auto", "Off", "Low", "Medium", "High"]
+default = 0
+when = "live"
+apply = "c128.set_digi1"
+
+[[core_setting]]
+key = "SID 2 Digis Level"
+label = "reDIP:SID 2 digi level"
+group = "audio"
+values = ["Auto", "Off", "Low", "Medium", "High"]
+default = 0
+when = "live"
+apply = "c128.set_digi2"
 
 [[core_setting]]
 key = "SID 1 Filter Curve"

@@ -149,7 +149,7 @@ int main(int, char **argv)
     // T212 D13: the machine line of Home names settings the core has; the cores that have a model/version or a memory setting get one, the others none
     {
         struct Mi { const char *cor; const char *info; };
-        static const Mi want[] = { { "Commodore 128", "40/80 DISPLAY" } };
+        static const Mi want[] = { { "Commodore 128", "40/80 DISPLAY key" } };
         static const char *const none[1] = { 0 };
         const int n_none = 0;
         int found = 0, nones = 0;

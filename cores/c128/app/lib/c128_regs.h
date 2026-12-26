@@ -13,7 +13,8 @@
 #define C128_IRQ_EN        C128_OFS(DRV_page_irq_irq_en_ADDR)
 #define C128_IRQ_CAUSE     C128_OFS(DRV_page_irq_irq_cause_ADDR)              // R/W1C: b0 a VDC frame is complete, b1 monitor-switch key, b2 40/80 key
 #define C128_MON_SEL       C128_OFS(DRV_machine_mon_sel_ADDR)              // b0 = 1: the 80-column picture (VDC) is shown; the core toggles it on the monitor-switch key
-#define C128_D4080         C128_OFS(DRV_machine_d4080_ADDR)              // b0: the 40/80 DISPLAY switch as $D505 bit 7 reads it (1 = 80 columns); reset 0
+#define C128_D4080         C128_OFS(DRV_machine_d4080_ADDR)              // b0: the 40/80 DISPLAY switch as $D505 bit 7 reads it (1 = 80 columns), live; toggled by the 40/80 key; reset 0
+#define C128_AV_VDC        C128_OFS(DRV_machine_av_vdc_ADDR)              // T368: b0 = 1: the A/V port's scan-out takes the VDC's newest picture while the pixel layer shows the VIC's; back to 0 by COLD
 #define C128_CAPSLK        C128_OFS(DRV_machine_capslk_ADDR)              // b0: the CAPS LOCK latch
 #define C128_JOY           C128_OFS(DRV_machine_joy_swap_ADDR)              // b0: the host's joystick ports 1 and 2 are swapped before the core (T157); live; back to 0 by COLD
 #define C128_PIN_CTRL      C128_OFS(DRV_tape_pin_ctrl_ADDR)                        // c64u_io PIN_CTRL (page 0): b0 MOTOR out, b1 WRITE out, b4 READ / SENSE pins feed the machine; b2 (streamer drives READ) and b3 (SENSE pull) stay 0 with an external datasette (T214)
@@ -26,6 +27,7 @@
 #define C128_SID_MODEL     C128_OFS(DRV_sid_model_ADDR)               // b0 = 1: SID 1 is an 8580, b1 = 1: SID 2 is an 8580 (T308 D8; reset 0: both 6581)
 #define C128_SID_CIA       C128_OFS(DRV_sid_cia_ADDR)                 // b0 = 1: both CIAs are the 8521 (reset 1), 0: the 6526
 #define C128_SID_SID2      C128_OFS(DRV_sid_sid2_ADDR)                // b0 second SID on, b1 pan (SID 1 left, SID 2 right), b2 auto mono (reset 7)
+#define C128_SID_DIGI      C128_OFS(DRV_sid_digi_ADDR)                // T368: the digis' level, b1:0 SID 1's 0 off .. 3 high, b2 = 1 by the model; b5:4, b6 SID 2's (reset 0x44)
 #define C128_SID_F1_BASE   C128_OFS(DRV_sid_f1_base_ADDR)             // 9 bit, SID 1's 6581 filter curve (reset 245)
 #define C128_SID_F1_OFFSET C128_OFS(DRV_sid_f1_offset_ADDR)           // 11 bit two's complement (reset -780)
 #define C128_SID_F2_BASE   C128_OFS(DRV_sid_f2_base_ADDR)

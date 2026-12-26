@@ -1,6 +1,6 @@
 // T113 5.5 on the generic application: the Commodore 128 descriptor (cores/c128/app/lib/c128.cc) against a model of the core's register page E
 // (byte offsets 0xE000 + off from the core window, T113 section 5.5) and of the DDR2 window. The 72 KiB system ROM image at window offset
-// 0x00C00000 and the flush of the ROM line cache behind it, D4080 taken only in the hold, MON_SEL live and the pixel layer that follows it,
+// 0x00C00000 and the flush of the ROM line cache behind it, D4080 and MON_SEL live and the pixel layer that follows it,
 // the picture (640 x 400 or woven 640 x 480 by FB_LATEST b2, 2 x 2, three buffers), Freeze's held bit, the menu (1541 and 1581 pieces), and the USB keyboard's extra keys.
 // The descriptor is the real one. Offsets are literal numbers on purpose: this is the bench's own reading of the table in the spec.
 #include <algorithm>
@@ -34,6 +34,7 @@ void video_apply(int sys, int hdmi) { g_applied.push_back({ sys, hdmi }); }
 #define T_PAGE        0xE000u
 #define T_MON_SEL     (T_PAGE + 0x020)
 #define T_D4080       (T_PAGE + 0x021)
+#define T_AV_VDC      (T_PAGE + 0x025)
 #define T_XKEYS       (T_PAGE + 0x028)
 #define T_XSPECIAL    (T_PAGE + 0x02B)
 #define T_STATUS      (T_PAGE + 0x030)
@@ -525,21 +526,25 @@ int main()
             CHECK_EQ(r.io.flushes, 2);
         }
     }
-    // ---- the settings: D4080 is a register the core takes at its reset, written only in the hold; MON_SEL is live and drives the layer
+    // ---- the settings: D4080 (the 40/80 DISPLAY key, T368 D3) and MON_SEL are live; MON_SEL drives the layer
     {
         Rig r;
         r.image();
         CHECK(r.boot());
         CHECK_EQ(r.io.e[0x21], 0);                                          // the start wrote the default: 40 columns
         r.set("40/80 DISPLAY (at next reset)", 1);
-        CHECK_EQ(r.io.e[0x21], 0);                                          // choosing writes nothing
+        r.apply("40/80 DISPLAY (at next reset)");
+        CHECK_EQ(r.io.e[0x21], 1);                                          // T368 S4: at once, as the real key
+        CHECK_EQ(r.io.d4080_running, 1);
+        CHECK_EQ(r.io.e[0x20], 0);                                          // the key moves no picture
+        r.io.e[0x21] = 0;                                                   // whatever the register holds: the reset writes the row's value again
         const Task *reset = 0;
         for (int i = 0; i < c128_desc.ntasks; i++) if (c128_desc.tasks[i].label && !strcmp(c128_desc.tasks[i].label, "Reset")) reset = &c128_desc.tasks[i];
         CHECK(reset != 0);
         if (reset) {
             CHECK_EQ(ops_run_bound(&r.c, reset->op, reset->bind, reset->nbind, 0, &res), OPE_OK);
             CHECK_EQ(r.io.e[0x21], 1);
-            CHECK_EQ(r.io.d4080_running, 0);
+            CHECK_EQ(r.io.d4080_running, 1);                                // that one in the hold
         }
         // MON_SEL live: the register, the layer on, and a layer that is given back by show() (menu close) stays on
         r.set("Picture shown", 1);
@@ -746,21 +751,34 @@ int main()
         w.go(600, 23, 120, 0, true);
         CHECK_EQ(w.mon(), 0);
     }
-    {   // the hotkey flips by hand, Auto keeps watching: the VIC still draws, the VDC is quiet -> back to the VIC after the switch time, not at once
+    {   // T368 S6: the hotkey flips by hand and the choice stays while the program keeps its chip; when the program changes it, the picture follows again
         Run u; u.start(0);
-        u.go(2000, 23, 90, 0, true);
+        u.go(2000, 23, 90, 0, true);                                        // the program draws on the VIC
         char line[64];
         HkLoop lp;
         CHECK(lp.perform(&u.r.c, 1u << HKA_CORE, line, sizeof(line)));
         CHECK_EQ(u.mon(), 1);
         CHECK(strstr(line, "80") != 0);
-        u.go(900, 23, 90, 0, true);
+        u.go(10000, 23, 90, 0, true);                                       // it goes on on the VIC: the VDC stays shown
+        CHECK_EQ(u.mon(), 1);
+        u.go(2000, 23, 0, 30);                                              // it changes to the VDC, which is shown already
+        CHECK_EQ(u.mon(), 1);
+        u.go(900, 23, 90, 0, true);                                         // and back to the VIC: the picture follows one switch time later
         CHECK_EQ(u.mon(), 1);
         u.go(300, 23, 90, 0, true);
         CHECK_EQ(u.mon(), 0);
-        u.go(300, 23, 0, 0);                                                // the program goes idle (a still picture; the last change is sampled)
-        CHECK(lp.perform(&u.r.c, 1u << HKA_CORE, line, sizeof(line)));      // and by hand again, the program idle now: it stays
+        u.r.io.e[0x20] = 1;                                                 // the monitor key (the core toggles MON_SEL) is a choice by hand too
+        u.go(10000, 23, 90, 0, true);
         CHECK_EQ(u.mon(), 1);
+        CHECK_EQ(u.r.vid->picture(), 0);
+        u.r.set("Picture shown", 0); u.r.apply("Picture shown");            // so is the row
+        u.r.set("Picture shown", 1); u.r.apply("Picture shown");
+        u.go(10000, 23, 90, 0, true);
+        CHECK_EQ(u.mon(), 1);
+        u.r.set("Auto switch", 1); u.r.apply("Auto switch");                // Auto switch turned on: it follows the program from here
+        u.go(1200, 23, 90, 0, true);
+        CHECK_EQ(u.mon(), 0);
+        CHECK(lp.perform(&u.r.c, 1u << HKA_CORE, line, sizeof(line)));      // an idle program: it stays as well
         u.go(5000, 23, 0, 0);
         CHECK_EQ(u.mon(), 1);
         // with Auto off the hotkey still flips
@@ -786,6 +804,97 @@ int main()
         u.r.io.status_bits = 0x01;                                          // C64 mode
         u.go(100, 23, 0, 0);
         CHECK_EQ(u.mon(), 0);
+        u.r.io.e[0x20] = 1;                                                 // by hand in C64 mode: it stays
+        u.go(5000, 23, 150, 0, true);
+        CHECK_EQ(u.mon(), 1);
+    }
+    {   // T368 S7, S8: the row names the picture that is shown; the .cfg keeps the choice, which is the picture of every start
+        Run u; u.start(0);
+        Settings &st = *u.r.c.settings;
+        const int im = st.find("Picture shown");
+        const char *cfg = "/sd/cores/c128.cfg";
+        auto shown = [&]() { return st.value(im); };
+        auto stored = [&]() {
+            Settings b(c128_desc.settings, c128_desc.nsettings, c128_desc.store, &u.r.fs, cfg, 0);
+            b.load();
+            return b.value(b.find("Picture shown"));
+        };
+        CHECK_EQ(shown(), 0);
+        u.go(3000, 23, 0, 40);                                              // Auto switch: the program is on the VDC
+        CHECK_EQ(u.mon(), 1); CHECK_EQ(shown(), 1); CHECK_EQ(stored(), 0);
+        u.r.set("Datasette port", 1);                                       // another change writes the whole .cfg: still the choice
+        CHECK_EQ(stored(), 0); CHECK_EQ(shown(), 1);
+        char line[64]; HkLoop lp;
+        CHECK(lp.perform(&u.r.c, 1u << HKA_CORE, line, sizeof(line)));
+        CHECK_EQ(u.mon(), 0); CHECK_EQ(shown(), 0); CHECK_EQ(stored(), 0);
+        u.r.io.e[0x20] = 1; u.go(20, 23, 0, 0);                             // the monitor key
+        CHECK_EQ(shown(), 1);
+        CHECK_EQ(ops_call(&u.r.c, "machine.cold_reset", 0, 0, &res), OPE_OK);   // a reset: the choice, and the row says so
+        CHECK_EQ(u.mon(), 0); CHECK_EQ(shown(), 0);
+        u.go(3000, 23, 0, 40);
+        CHECK_EQ(u.mon(), 1); CHECK_EQ(shown(), 1);
+        u.r.set("Picture shown", 0); u.r.apply("Picture shown");            // the other value than the one shown always acts
+        CHECK_EQ(u.mon(), 0); CHECK_EQ(shown(), 0);
+        u.r.set("Picture shown", 1); u.r.apply("Picture shown");
+        CHECK_EQ(u.mon(), 1); CHECK_EQ(stored(), 1);
+        CHECK(lp.perform(&u.r.c, 1u << HKA_CORE, line, sizeof(line)));
+        CHECK_EQ(shown(), 0);
+        CHECK_EQ(ops_call(&u.r.c, "machine.cold_reset", 0, 0, &res), OPE_OK);
+        CHECK_EQ(u.mon(), 1); CHECK_EQ(shown(), 1);
+        CHECK(lp.perform(&u.r.c, 1u << HKA_CORE, line, sizeof(line)));      // the choice of the value that is shown is stored too
+        CHECK_EQ(shown(), 0); CHECK_EQ(stored(), 1);
+        u.r.set("Picture shown", 0); u.r.apply("Picture shown");
+        CHECK_EQ(stored(), 0);
+        CHECK_EQ(ops_call(&u.r.c, "machine.cold_reset", 0, 0, &res), OPE_OK);
+        CHECK_EQ(u.mon(), 0);
+        // "Reset to host defaults" with the other picture up: the default, in the register and in the row
+        u.r.set("Picture shown", 1); u.r.apply("Picture shown");
+        CHECK(lp.perform(&u.r.c, 1u << HKA_CORE, line, sizeof(line)));
+        CHECK(lp.perform(&u.r.c, 1u << HKA_CORE, line, sizeof(line)));
+        CHECK(st.reset_to_host());
+        u.r.apply("Picture shown");
+        CHECK_EQ(u.mon(), 0); CHECK_EQ(shown(), 0);
+    }
+    {   // T368 S4, S5: an old .cfg gives the 40/80 DISPLAY key its value; the 40/80 key of the keyboard (F11) toggles the register and the row follows; a reset keeps the position
+        Rig r;
+        r.image();
+        std::string txt = "[C128 Settings]\n40/80 DISPLAY (at next reset)=80 columns\nPicture shown=80 columns (VDC)\n";
+        r.fs.put("/sd/cores/c128.cfg", Bytes(txt.begin(), txt.end()));
+        r.st->load();
+        CHECK(r.boot());
+        CHECK_EQ(r.io.e[0x21], 1); CHECK_EQ(r.io.e[0x20], 1);
+        const int id = r.st->find("40/80 DISPLAY (at next reset)");
+        CHECK_EQ(r.st->value(id), 1);
+        r.io.e[0x21] = 0;                                                   // the key
+        CHECK_EQ(ops_call(&r.c, "c128.service", 0, 0, &res), OPE_OK);
+        CHECK_EQ(r.st->value(id), 0);
+        CHECK_EQ(ops_call(&r.c, "machine.cold_reset", 0, 0, &res), OPE_OK);
+        CHECK_EQ(r.io.e[0x21], 0);
+        CHECK_EQ(r.st->value(id), 0);
+        r.set("Datasette port", 1);
+        CHECK(r.fs.text("/sd/cores/c128.cfg").find("40/80 DISPLAY (at next reset)=80 columns") != std::string::npos);   // the key press is not stored
+        r.set("40/80 DISPLAY (at next reset)", 1); r.apply("40/80 DISPLAY (at next reset)");
+        CHECK_EQ(r.io.e[0x21], 1); CHECK_EQ(r.st->value(id), 1);
+    }
+    {   // T368 S9: the A/V port. Same as HDMI: the layer for the VDC, the VIC's raster for the VIC. The other chip: the VIC's raster while HDMI shows the VDC, the layer's scan-out with AV_VDC
+        // while HDMI shows the VIC; live both ways, over the hotkey and over a reset
+        Rig r;
+        r.image();
+        CHECK(r.boot());
+        char line[64]; HkLoop lp;
+        CHECK_EQ(r.st->value(r.st->find("A/V port picture")), 0);
+        CHECK_EQ(g_av_layer, 0); CHECK_EQ(r.io.rd(T_AV_VDC), 0);            // VIC on both
+        r.set("A/V port picture", 1); r.apply("A/V port picture");
+        CHECK_EQ(g_av_layer, 1); CHECK_EQ(r.io.rd(T_AV_VDC), 1);            // HDMI VIC, A/V VDC
+        CHECK_EQ(r.io.e[0x20], 0); CHECK_EQ(r.vid->picture(), 1);           // HDMI is not touched
+        CHECK(lp.perform(&r.c, 1u << HKA_CORE, line, sizeof(line)));
+        CHECK_EQ(g_av_layer, 0); CHECK_EQ(r.io.rd(T_AV_VDC), 0);            // HDMI VDC, A/V VIC
+        CHECK_EQ(ops_call(&r.c, "machine.cold_reset", 0, 0, &res), OPE_OK);
+        CHECK_EQ(g_av_layer, 1); CHECK_EQ(r.io.rd(T_AV_VDC), 1);
+        r.set("A/V port picture", 0); r.apply("A/V port picture");
+        CHECK_EQ(g_av_layer, 0); CHECK_EQ(r.io.rd(T_AV_VDC), 0);
+        r.set("Picture shown", 1); r.apply("Picture shown");
+        CHECK_EQ(g_av_layer, 1); CHECK_EQ(r.io.rd(T_AV_VDC), 0);            // VDC on both
     }
     // ---- drive A: 1541 and 1581. The tasks of both pieces, the .d81 type, the 1581 ROM, the media slot
     {

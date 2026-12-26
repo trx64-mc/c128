@@ -1,4 +1,4 @@
-// T308 (c128): the reDIP block's rows (SID model, SID 2, SID 2 model, the two filter curves with their base and offset rows, CIA model): one write per choice into page E, block sid;
+// T308, T368 (c128): the reDIP block's rows (SID model, SID 2, SID 2 model, the two digi levels, the two filter curves with their base and offset rows, CIA model): one write per choice into page E, block sid;
 // the presets' pairs equal resid8_filter.h's; 6581 Custom takes the two rows' values; the SID 2 bit mapping (D5); each SID's model bit (D8); the .cfg round trip and the start's writes (S5).
 #include "check.h"
 #include "fakes.h"
@@ -54,7 +54,7 @@ int main()
     const CoreDesc &d = c128_desc;
     T t(d);
     // the rows are there, live, in the audio group (CIA model without one), with trx64u's choices
-    const char *keys[] = { "SID model", "SID 2", "SID 2 model", "SID 1 Filter Curve", "SID 1 6581 Base", "SID 1 6581 Offset", "SID 2 Filter Curve", "SID 2 6581 Base", "SID 2 6581 Offset", "CIA model" };
+    const char *keys[] = { "SID model", "SID 2", "SID 2 model", "SID 1 Digis Level", "SID 2 Digis Level", "SID 1 Filter Curve", "SID 1 6581 Base", "SID 1 6581 Offset", "SID 2 Filter Curve", "SID 2 6581 Base", "SID 2 6581 Offset", "CIA model" };
     for (const char *k : keys) {
         int i = t.st->find(k);
         CHECK(i >= 0);
@@ -93,6 +93,23 @@ int main()
     // SID 2 (D5): Off 0, Stereo dual+pan 3, Stereo (mono until used) dual+pan+auto 7, Stereo (hard) dual only 1
     const int want_sid2[4] = { 0, 3, 7, 1 };
     for (int v = 0; v < 4; v++) { t.put("SID 2", v); CHECK_EQ(t.reg(C128_SID_SID2), want_sid2[v]); }
+
+    // T368 S3: the digi levels, trx64u's names, order and default; both SIDs in one byte, each row keeps the other's bits
+    {
+        const char *const names[5] = { "Auto", "Off", "Low", "Medium", "High" };
+        const int bits[5] = { 4, 0, 1, 2, 3 };
+        const char *const key[2] = { "SID 1 Digis Level", "SID 2 Digis Level" }, *const label[2] = { "reDIP:SID 1 digi level", "reDIP:SID 2 digi level" };
+        for (int n = 0; n < 2; n++) {
+            const Setting &s = t.st->item(t.st->find(key[n]));
+            CHECK_STR(s.label, label[n]);
+            CHECK_EQ(s.nvalues, 5); CHECK_EQ(s.def, 0);
+            for (int v = 0; v < 5; v++) CHECK_STR(s.values[v], names[v]);
+            for (int v = 0; v < 5; v++) { t.put(key[n], v); CHECK_EQ(t.reg(C128_SID_DIGI), n ? (bits[v] << 4) | 4 : 0x40 | bits[v]); }
+            t.put(key[n], 0); CHECK_EQ(t.reg(C128_SID_DIGI), 0x44);
+        }
+        t.put(key[0], 4); t.put(key[1], 2); CHECK_EQ(t.reg(C128_SID_DIGI), 0x13);
+        t.put("SID model", 1); CHECK_EQ(t.reg(C128_SID_DIGI), 0x13); t.put("SID model", 0);
+    }
 
     // the presets: the pair of resid8_filter.h, for both SIDs; "Chip model" and "Follin" are the reset pair
     for (int n = 1; n <= 2; n++) {
@@ -149,6 +166,7 @@ int main()
     CHECK_EQ(st2.value(st2.find("SID 2 model")), 1);
     CHECK_EQ(io2.rd(C128_SID_MODEL), 3);                               // both 8580 (D8: b1 SID 2)
     CHECK_EQ(io2.rd(C128_SID_SID2), 3);
+    CHECK_EQ(io2.rd(C128_SID_DIGI), 0x13);                             // T368: SID 1 High, SID 2 Low from the .cfg
     CHECK_EQ(io2.rd(C128_SID_CIA), 0);
     CHECK_EQ(io2.rd(C128_SID_F1_BASE) | (io2.rd(C128_SID_F1_BASE + 1) << 8), 321);
     CHECK_EQ((io2.rd(C128_SID_F1_OFFSET) | (io2.rd(C128_SID_F1_OFFSET + 1) << 8)) - 2048, -222);   // -222 as 11 bit two's complement is 1826

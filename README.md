@@ -4,12 +4,34 @@ The Commodore 128 and 128D for TRX64U MultiCore on the C64 Ultimate and the Ulti
 
 | Core | Folder | Version |
 |---|---|---|
-| Commodore 128 | `cores/c128/` | 0.5.0 |
+| Commodore 128 | `cores/c128/` | 0.6.0 |
 
 Each core is a large core: its own bitstream, its own `.cor`, its own app. State in the registry: maintained.
 
 C128 and C128D: the 8502 with the Z80, the MMU, the VIC-II and the 80-column VDC with 64 KiB, two SIDs, both CIAs, drive A as a 1541, 1571 or 1581, a REU and the datasette port.
 The picture goes to HDMI and to the A/V port.
+
+## 40 and 80 columns
+
+A C128 has two video chips that run at the same time: the VIC-IIe (40 columns) and the VDC (80 columns). Three rows under F5 C128 look alike and do different
+things:
+
+| Row (F5, tab C128) | What it does |
+|---|---|
+| 40/80 DISPLAY key | The 40/80 DISPLAY key of the C128 keyboard. It tells the *program* which screen to use and moves no picture. BASIC and CP/M read it at a reset, BASIC also at RUN/STOP + RESTORE; other programs when they like. The row acts at once and keeps its position over a reset. F11 on a USB keyboard is the same key, and the row follows it. |
+| Picture shown | The chip HDMI *shows*, like the input switch of a monitor. The row names the one that is shown now. A choice in this row is stored and is also the picture after a start and after a reset; a change by a hotkey or by Auto switch is not stored. |
+| Picture on A/V port | `Same as HDMI`, or `The other chip`: with a second monitor on the A/V port both screens are visible, as on a C128 with two monitors. The open menu is on both. |
+
+`Auto switch` moves the shown picture when the program changes to the other chip and the one before has been quiet for the `Auto switch time`. A choice by hand
+(the row, the hotkey, F12 on a USB keyboard) stays until the program changes its chip; with Auto switch `Off` it stays for good.
+
+The hotkey `Picture 40 / 80` is CTRL + D. F7 Hotkeys lists it and changes it. To move the text of BASIC 7 to the other screen without a reset, press ESC, then X.
+
+## SID
+
+Two SIDs, each a 6581 or an 8580 (F5, tab Audio). `reDIP:SID 1 digi level` and `reDIP:SID 2 digi level` make samples audible that a program plays through the volume
+register `$D418`. On an 8580 they are nearly silent, as on the real chip: choose `Low`, `Medium` or `High` to hear them. `Auto` does what the chosen chip does (6581 full
+level, 8580 none), `Off` is none. TRX64 Ultimate has the same setting under the same name.
 
 ## ROMs
 
