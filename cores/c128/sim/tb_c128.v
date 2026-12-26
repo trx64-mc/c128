@@ -652,7 +652,9 @@ module tb_c128;
     end
     // +PRG_AT=<us> (T217, run_prgrun.sh): at that time mem/prgscript.txt is replayed - what the application does to start a program (tools/cbm_prg_sim.cc): 2 addr byte
     // writes into RAM block 0 (the RAM window; the same places as +INJECT_AT: the DDR2 model, the pinned slots, the CPU's line cache emptied), 4 ms hex64 the key matrix
-    // (T217 D4, the C128's start of a C64 program: 5 ms = wait, 6 n hex = wait until the 40-column screen holds those screen codes, 7 addr value = wait until that RAM byte holds the value)
+    // (T217 D4, the C128's start of a C64 program: 5 ms = wait, 6 n hex = wait until the 40-column screen holds those screen codes, 7 addr value = wait until that RAM byte holds the value;
+    // T368 D8, run_escx.sh: 8 addr name = print that RAM byte, 9 reg name = print that VDC register through the read-back port, 10 name = print both text screens)
+    reg [8*16-1:0] pg_name;
     integer pg_us, pg_fd, pg_n, pg_ms, pg_prev, pg_nr = 0, pg_nk = 0;
     reg [8*80-1:0] pg_line;
     integer pg_t;
@@ -723,6 +725,16 @@ module tb_c128;
                     while (pg_rd(pg_a[15:0]) !== pg_b && pg_waited < 4000) begin #5000000.0; pg_waited = pg_waited + 1; end
                     $display("prg|byte wait $%04h = %02h: %s after %0d ms of polling", pg_a[15:0], pg_b, pg_rd(pg_a[15:0]) === pg_b ? "found" : "TIMEOUT", pg_waited * 5);
 `endif
+                end else if (pg_t == 8) begin
+                    pg_n = $sscanf(pg_line, "%d %h %s", pg_t, pg_a, pg_name);
+                    $display("st|%0s|%04h|%02h", pg_name, pg_a[15:0], ram_byte({1'b0, pg_a[15:0]}));
+                end else if (pg_t == 9) begin
+                    pg_n = $sscanf(pg_line, "%d %d %s", pg_t, pg_ms, pg_name);
+                    vk_read(1'b0, pg_ms[15:0]);
+                    $display("st|%0s|R%0d|%02h", pg_name, pg_ms, vk_v);
+                end else if (pg_t == 10) begin
+                    pg_n = $sscanf(pg_line, "%d %s", pg_t, pg_name);
+                    $display("both|%0s", pg_name); dump_screen(); dump_vdc(); $display("both|end");
                 end else if (pg_t == 4) begin
                     pg_n = $sscanf(pg_line, "%d %d %h", pg_t, pg_ms, pg_k);
                     #((pg_ms - pg_prev) * 1000000.0);
