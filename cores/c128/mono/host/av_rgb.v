@@ -1,6 +1,6 @@
 // T259 P7 (D21, 2026-11-29), D30 (2026-12-01): (a) parameter PORT: 1 = av_port inside (the host, the PET and, since D30, every large core that shows its
 // frame buffer: the scan-out runs at all times, game and menu); 0 = no av_port, the words av_port would take
-// leave on x_hs / x_cs / x_de / x_rgb / x_v60 (sys_clk) for a core's own av_port in its top (the C128 while HDMI shows the VDC, D25; the C64SCPU), which switches between them and the
+// leave on x_hs / x_cs / x_de / x_rgb / x_v60 (sys_clk) for a core's own av_port in its top (the C128 while the port shows the VDC, T368 D6; the C64SCPU), which switches between them and the
 // machine's raster; (b) HT4 from the pair (s60, vmode): the line is nominal for every System Mode clock (64.0 us at
 // 50 Hz, 63.56 us at 60 Hz within 0.3 %: before, 2016 / 2080 whatever the clock, 60 Hz on the PAL clock was 3.7 % long and the TV bent the
 // top); (c) the window 1440 sys_clk instead of 1600, centred 36.1 us after the sync's leading edge (HA0 by vmode) instead of starting at 364:

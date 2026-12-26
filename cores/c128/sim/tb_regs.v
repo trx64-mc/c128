@@ -145,6 +145,16 @@ module tb_regs;
         if (sid_cfg !== {1'b0, 11'h7FF, 9'd200, 11'h300, 9'd280, 3'b011, 1'b1, 1'b0}) begin $display("FAIL: sid_cfg after the writes = %012h", sid_cfg); nbad = nbad + 1; end else $display("ok   sid_cfg follows the writes");
         rd(12'h0EA, v); expect8("F2_OFFSET lo", v, 8'hFF);       rd(12'h0EB, v); expect8("F2_OFFSET hi (sign extended)", v, 8'hFF);
         tg0 = cold_tgl;
+        // T368: SID_DIGI (0E3): reset 44 = both by the model; b3 and b7 are not there; each SID's three bits reach sid_dg. AV_VDC (025): reset 0
+        rd(12'h0E3, v); expect8("SID_DIGI reset", v, 8'h44);
+        if (sid_dg !== 6'b100100) begin $display("FAIL: sid_dg at reset = %b", sid_dg); nbad = nbad + 1; end else $display("ok   sid_dg at reset");
+        wr(12'h0E3, 8'hFA); rd(12'h0E3, v); expect8("SID_DIGI FA read back", v, 8'h72);
+        if (sid_dg !== 6'b111010) begin $display("FAIL: sid_dg after FA = %b", sid_dg); nbad = nbad + 1; end else $display("ok   sid_dg after FA");
+        wr(12'h0E3, 8'h13); rd(12'h0E3, v); expect8("SID_DIGI 13 read back", v, 8'h13);
+        if (sid_dg !== 6'b001011) begin $display("FAIL: sid_dg after 13 = %b", sid_dg); nbad = nbad + 1; end else $display("ok   sid_dg after 13");
+        rd(12'h025, v); expect8("AV_VDC reset", v, 8'h00);
+        wr(12'h025, 8'h01); rd(12'h025, v); expect8("AV_VDC set", v, 8'h01);
+        if (av_vdc !== 1'b1) begin $display("FAIL: av_vdc"); nbad = nbad + 1; end else $display("ok   av_vdc");
         wr(12'h080, 8'h01);
         if (cold_tgl === tg0) begin $display("FAIL: cold_tgl did not toggle"); nbad = nbad + 1; end else $display("ok   cold_tgl toggled");
         // from the write on the register says "running", though the core has not shown it yet
@@ -160,6 +170,8 @@ module tb_regs;
         if (sid_cfg !== {1'b0, 11'h7FF, 9'd200, 11'h300, 9'd280, 3'b011, 1'b1, 1'b0}) begin $display("FAIL: sid_cfg after COLD = %012h", sid_cfg); nbad = nbad + 1; end else $display("ok   sid_cfg untouched by COLD");
         // the settings are at their power-on values
         rd(12'h010, v); expect8("IRQ_EN", v, 8'h00);
+        rd(12'h0E3, v); expect8("SID_DIGI untouched by COLD", v, 8'h13);
+        rd(12'h025, v); expect8("AV_VDC", v, 8'h00);
         rd(12'h020, v); expect8("MON_SEL", v, 8'h00);
         rd(12'h021, v); expect8("D4080", v, 8'h00);
         rd(12'h022, v); expect8("CAPSLK", v, 8'h00);

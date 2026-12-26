@@ -1405,12 +1405,13 @@ module top #(
     // GTPs. c64_type 0 (T194, Alex 2026-11-09: every HDMI mode like the other cores): no VIC path (NO_VIC_SCALER), both pictures come from the pixel layer.
     wire        gt_ready, video_locked_s;
     wire [1:0]  av_mode;                    // T259 P5: mode_req's 0x4F0A b1:0 (cpu_clk), for c128_avout
-    // T259 P7 (D21, D25): 0x4F0A b4 (cpu_clk) = the menu or the VDC is shown (the app sets it for either): c128_avout then puts the pixel layer's scan-out (av_rgb.v in hdmi_out.v, avx_*) on its av_port
+    // T259 P7 (D21), T368 D6: 0x4F0A b4 (cpu_clk) = the port takes the pixel layer's scan-out (av_rgb.v in hdmi_out.v, avx_*). The app sets it for an open menu, for the VDC when the port shows what HDMI
+    // shows, and for the VDC while HDMI shows the VIC when the port shows the other chip (vdc_av below); c128_avout then puts avx_* on its av_port
     // instead of the VIC's raster. The scan-out fetches nothing while b4 is clear (its mode 0); its standard is the System Mode's (60 Hz = vmode 1, 2).
     wire        av_menu_c;
     wire        avx_hs, avx_cs, avx_de, avx_v60;
     wire [23:0] avx_rgb;
-    wire [24:0] vdc_av;                     // T368: layer 2's VDC_AV_O: with "the other chip" on the A/V port and the VIC on HDMI (0x4F0A b4 set by the app) the scan-out takes the VDC's picture
+    wire [24:0] vdc_av;                     // T368: layer 2's VDC_AV_O: the VDC's newest picture for the scan-out while the pixel layer shows the VIC's (page E AV_VDC, set by the app)
     hdmi_out #(.SMOOTH(1)) hout (
         .clk50(clk50), .cpu_clk(cpu_clk), .sys_clk(sys_clk),
         .cdce_rst(por_rst | ~clocks_ok), .gt_rst(gt_rst), .c64_type(1'b0), .fam_v60(mc_cdce_v60), .core_decouple(core_decouple),

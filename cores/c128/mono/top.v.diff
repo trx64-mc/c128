@@ -17,35 +17,50 @@
 >     // Three 8 bit words in the names map, MSB first (T259 5: AVID_R composite or R, AVID_G luma or G, AVID_B chroma or B; balls: avid_pins.xdc)
 >     output wire [9:2]  AVID_R, AVID_G, AVID_B,
 >     output wire        AVID_CLK, AVID_SYNCn, AVID_FB
-738d743
+737,738c743,744
+<     assign IEC_RESET_O = 1'b0;
 <     assign IEC_SRQ_O   = 1'b0;
-1399c1404
+---
+>     wire l2_IEC_RESET_O;                    // T332 D4: the machine's reset on the port's RESET line
+>     assign IEC_RESET_O = core_decouple ? 1'b0 : l2_IEC_RESET_O;
+1399c1405
 <     // GTPs. c64_type 0: no DFX core ships on the VIC path (T164 Q4), so the request is not held to the System Mode's family.
 ---
 >     // GTPs. c64_type 0 (T194, Alex 2026-11-09: every HDMI mode like the other cores): no VIC path (NO_VIC_SCALER), both pictures come from the pixel layer.
-1400a1406
+1400a1407,1414
 >     wire [1:0]  av_mode;                    // T259 P5: mode_req's 0x4F0A b1:0 (cpu_clk), for c128_avout
-1418c1424
+>     // T259 P7 (D21), T368 D6: 0x4F0A b4 (cpu_clk) = the port takes the pixel layer's scan-out (av_rgb.v in hdmi_out.v, avx_*). The app sets it for an open menu, for the VDC when the port shows what HDMI
+>     // shows, and for the VDC while HDMI shows the VIC when the port shows the other chip (vdc_av below); c128_avout then puts avx_* on its av_port
+>     // instead of the VIC's raster. The scan-out fetches nothing while b4 is clear (its mode 0); its standard is the System Mode's (60 Hz = vmode 1, 2).
+>     wire        av_menu_c;
+>     wire        avx_hs, avx_cs, avx_de, avx_v60;
+>     wire [23:0] avx_rgb;
+>     wire [24:0] vdc_av;                     // T368: layer 2's VDC_AV_O: the VDC's newest picture for the scan-out while the pixel layer shows the VIC's (page E AV_VDC, set by the app)
+1418c1432,1434
 <         .snd_hold(snd_hold), .snd_tgl(snd_tgl),
 ---
 >         .snd_hold(snd_hold), .snd_tgl(snd_tgl), .av_mode(av_mode),
-1419a1426,1434
->     );
-> 
+>         .av_menu(av_menu_c), .av_alt(vdc_av), .av_rmode(av_menu_c ? av_mode : 2'd0), .av_rstd((vmode_sys == 2'd1 || vmode_sys == 2'd2) ? 2'd2 : 2'd1), .vmode_sys(vmode_sys),
+>         .avx_hs(avx_hs), .avx_cs(avx_cs), .avx_de(avx_de), .avx_v60(avx_v60), .avx_rgb(avx_rgb),
+1421a1438,1449
 >     // T140 D1, T259 P5: the VIC's native picture as RGB, or S-Video and composite, on the A/V port (HDMI and analogue at the same time), the mode
 >     // from mode_req's 0x4F0A (av_mode). The DAC words change on sys_clk's rising edge, the DAC takes them on its CLK, the inverted sys_clk, half a
 >     // clock later.
 >     c128_avout avout (
->         .clk(sys_clk), .vmode(vmode_sys), .av_mode(av_mode), .pix(pix_color), .px(pix_x), .py(pix_y),
+>         .clk(sys_clk), .vmode(vmode_sys), .av_mode(av_mode), .av_menu(av_menu_c),
+>         .x_hs(avx_hs), .x_cs(avx_cs), .x_de(avx_de), .x_v60(avx_v60), .x_rgb(avx_rgb), .pix(pix_color), .px(pix_x), .py(pix_y),
 >         .pal_clk(cpu_clk), .pal_we(pal_we), .pal_addr(pal_addr), .pal_wdata(pal_wdata),
 >         .av_r(AVID_R), .av_g(AVID_G), .av_b(AVID_B), .av_syn_n(AVID_SYNCn), .av_fb(AVID_FB)
-1420a1436,1437
+>     );
 >     ODDR #(.DDR_CLK_EDGE("SAME_EDGE")) fwd_avid (.Q(AVID_CLK), .C(sys_clk), .CE(1'b1),
 >         .D1(1'b0), .D2(1'b1), .R(1'b0), .S(1'b0));
-1471a1492
+> 
+1471a1500
 >     wire l2_IEC_SRQ_O;
-1530a1552
+1530a1560
 >     assign IEC_SRQ_O  = core_decouple ? 1'b0 : l2_IEC_SRQ_O;      // T170: the core's CNT on SRQ while the machine sends fast serial
-1637a1660,1661
+1637a1668,1671
+>         .IEC_RESET_O(l2_IEC_RESET_O),
 >         .IEC_SRQ_I(IEC_SRQ_I),
+>         .VDC_AV_O(vdc_av),
 >         .IEC_SRQ_O(l2_IEC_SRQ_O),
