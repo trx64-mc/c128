@@ -54,6 +54,8 @@ module c64_redip_sid_pot_c128 (
 
   input wire sid_model,                    // SID 1's model (1 = 8580)
   input wire sid2_model,                   // T308 D8: SID 2's model (1 = 8580)
+  input wire [2:0] sid1_digi,              // T368: {auto, level} of SID 1's digis (sid_api_c128.sv)
+  input wire [2:0] sid2_digi,
   input wire sid_dual,
   input wire sid_pan,
   input wire sid_auto_mono,
@@ -277,6 +279,8 @@ sid_api_c128 sid_api_0 (
   .sid2_fc_base(fc2_base),
   .sid2_fc_offset(fc2_offset),
   .sid2_model(sid2_model),
+  .sid1_digi(sid1_digi),
+  .sid2_digi(sid2_digi),
   .pot_charged({pot_y, pot_x}),
   .pot_discharge(pot_dis),
   .audio_i_left(24'b0),

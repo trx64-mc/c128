@@ -124,6 +124,7 @@ module c64_top_c128 #(
   input  wire [15:0] flags,
   input  wire [39:0] sid_fc,            // T308: the 6581 filter curve, {SID 2 offset 11, base 9, SID 1 offset 11, base 9}
   input  wire        sid2_model,        // T308 D8: SID 2's model (1 = 8580); flags[1] is SID 1's
+  input  wire  [5:0] sid_dg,            // T368: the digi level, {SID 2 {auto, level}, SID 1 {auto, level}}
   input  wire  [2:0] reu_size,          // Gideon's REU size 0 = 128K ... 7 = 16M (c64_reu)
 
   // IEC serial bus
@@ -821,6 +822,8 @@ c64_redip_sid_pot_c128 c64_redip_sid_0 (
   .audio_sample_word_1 (sid_audio_sample_word_1),
   .sid_model           (sid_model),
   .sid2_model          (sid2_model),
+  .sid1_digi           (sid_dg[2:0]),
+  .sid2_digi           (sid_dg[5:3]),
   .sid_dual            (sid_dual),
   .sid_pan             (sid_pan),
   .sid_auto_mono       (sid_auto_mono),

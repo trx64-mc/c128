@@ -197,6 +197,7 @@
         .x_d4080(x_d4080),
         .x_boot64(x_boot64),
         .sid_cfg(sid_cfg),
+        .sid_dg(sid_dg),
         .vd_clk(vd_clk),
         .vd_addr(vd_addr),
         .vd_we(vd_we),

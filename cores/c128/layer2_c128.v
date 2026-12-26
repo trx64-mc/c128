@@ -19,6 +19,7 @@ module layer2_c128 #(
     output wire IEC_RESET_O,
     input  wire IEC_SRQ_I,
     output wire IEC_SRQ_O,
+    output reg  [24:0] VDC_AV_O = 25'd0,        // T368 (sys_clk): the VDC's newest picture for the A/V port's scan-out: {show it while the layer shows the VIC, 480 rows (else 400), DDR2 address 26:4}
     output wire SLOT_ADDRDIR,
     output wire SLOT_ADDROEn,
     output wire SLOT_BA,
@@ -371,6 +372,8 @@ module layer2_c128 #(
     wire [63:0] keys_m;
     wire        sp_caps, sp_4080, sp_mon, rg_mon, rg_d4080, rg_capslk, rg_boot64, rg_vdc_en, rom_flush_tgl, rg_joy;
     wire [45:0] rg_sid;                  // T308: the SID and CIA settings of the register page (cpu_clk), taken into the core's clock there
+    wire        rg_av_vdc;
+    wire  [5:0] rg_dg;
     wire [31:0] rg_fb_base, rg_fb_stride, rom_hits_w, rom_miss_w;
     wire  [7:0] c128_status, pw_latest, pw_seq;
     wire [15:0] pw_over;
@@ -393,7 +396,7 @@ module layer2_c128 #(
     c128_regs regs (
         .clk(cpu_clk), .we(cw_we && pg_e), .re(cw_re && pg_e), .addr(cw_addr), .wdata(cw_wdata), .rdata(rg_rdata), .ack(rg_ack), .irq(rg_irq),
         .sp_caps(sp_caps), .sp_4080(sp_4080), .sp_mon(sp_mon), .x_usb(x_usb),
-        .mon_sel(rg_mon), .d4080(rg_d4080), .capslk(rg_capslk), .boot64(rg_boot64), .joy_swap(rg_joy), .sid_cfg(rg_sid), .vdc_en(rg_vdc_en), .rom_flush_tgl(rom_flush_tgl), .cold_tgl(cold_tgl_w), .cold_busy(cold_busy_w),
+        .mon_sel(rg_mon), .d4080(rg_d4080), .capslk(rg_capslk), .boot64(rg_boot64), .joy_swap(rg_joy), .sid_cfg(rg_sid), .vdc_en(rg_vdc_en), .av_vdc(rg_av_vdc), .sid_dg(rg_dg), .rom_flush_tgl(rom_flush_tgl), .cold_tgl(cold_tgl_w), .cold_busy(cold_busy_w),
         .chr_we(chr_we_w), .chr_a(chr_a_w), .chr_d(chr_d_w), .chr_q(chr_q_w), .dbg_clr_tgl(dbg_clr_w), .vk_req(vk_req_w), .vk_ans(vk_ans_w),
         .rom_waits(rom_waits_w), .rom_fill_max(rom_fmax_w), .fr_min(fr_min_w), .fr_max(fr_max_w), .ram_cnt(ram_cnt_w), .act(act_w),
         .fb_base(rg_fb_base), .fb_stride(rg_fb_stride),
@@ -401,6 +404,14 @@ module layer2_c128 #(
         .fb_latest(pw_latest), .fb_seq(pw_seq), .fb_over(pw_over), .ev_frame(pw_frame_ev));
     // STATUS: b0 C64 mode, b1 the Z80 has the bus, b2 2 MHz, b3 held, b4 PAL (vmode_sys = 0)
     assign c128_status = {3'd0, vmode_sys == 2'd0, c64_halted, c128_stat[1], c128_stat[2], c128_stat[0]};
+    // T368: the address of the newest complete VDC picture. FB_BASE / FB_STRIDE are quasi static (the application's, cpu_clk); pw_latest is sys_clk's.
+    // The scan-out takes the word at its frame start; the writer comes back to that buffer two pictures later
+    (* ASYNC_REG = "TRUE" *) reg [1:0] avv_s = 2'b00;
+    wire [26:4] av_step = pw_latest[1] ? {rg_fb_stride[25:4], 1'b0} : pw_latest[0] ? rg_fb_stride[26:4] : 23'd0;
+    always @(posedge sys_clk) begin
+        avv_s    <= {avv_s[0], rg_av_vdc};
+        VDC_AV_O <= {avv_s[1] && pw_latest[7], pw_latest[2], rg_fb_base[26:4] + av_step};
+    end
     c128_keys keyl (.keys(c64_keys), .x_usb(x_usb), .keys_o(keys_m), .xkeys_o(xk_layer), .sp_caps(sp_caps), .sp_4080(sp_4080), .sp_mon(sp_mon));
 
     c64u_io cwio (
@@ -735,7 +746,7 @@ module layer2_c128 #(
         .slot_sid1(sid_sock1_n), .slot_sid2(sid_sock2_n), .slot_sid_addr(sid_sock_addr),
         .tape_read(trd_s_1), .tape_sense_n(tsn_s_1), .tape_motor_n(tape_motor_n), .tape_write(tape_write),
         .pot_cmp(pc_s2), .pot_dis(pot_dis), .pot_mode(pot_mode), .pot_x1(pot_x1), .pot_y1(pot_y1),
-        .x_keys(xk_layer), .x_capslk(rg_capslk), .x_d4080(rg_d4080), .x_boot64(rg_boot64), .sid_cfg(rg_sid),
+        .x_keys(xk_layer), .x_capslk(rg_capslk), .x_d4080(rg_d4080), .x_boot64(rg_boot64), .sid_cfg(rg_sid), .sid_dg(rg_dg),
         .vdc_rgbi(vdc_rgbi), .vdc_ce(vdc_ce), .vdc_hb(vdc_hb), .vdc_vb(vdc_vb), .vdc_il(vdc_il), .c128_fast(c128_fast), .c128_stat(c128_stat),
         .vd_clk(cpu_clk), .vd_addr(vd_addr_t), .vd_we(vd_we_t), .vd_wdata(vd_wdata_t), .vd_rdata(vd_rdata_k),
         .vk_req(vk_req_w), .vk_ans(vk_ans_w),

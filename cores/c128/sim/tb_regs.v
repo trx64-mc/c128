@@ -33,13 +33,15 @@ module tb_regs;
 
     wire        joy_swap;
     wire [45:0] sid_cfg;
+    wire  [5:0] sid_dg;
+    wire        av_vdc;
     wire  [4:0] jo1, jo2;
     reg   [4:0] hj1 = 5'b00001, hj2 = 5'b10000;          // the host's joysticks: 1 = up, 2 = fire
     wire [17:0] vk_req;
     reg         vk_dead = 1'b0, vk_tgl = 1'b0;
     reg   [7:0] vk_d = 8'd0;
     c128_regs dut (.clk(clk), .we(we), .re(re), .addr(addr), .wdata(wdata), .rdata(rdata), .ack(ack), .irq(irq),
-        .sp_caps(1'b0), .sp_4080(1'b0), .sp_mon(1'b0), .x_usb(x_usb), .mon_sel(mon_sel), .d4080(d4080), .capslk(capslk), .boot64(boot64), .joy_swap(joy_swap), .sid_cfg(sid_cfg),
+        .sp_caps(1'b0), .sp_4080(1'b0), .sp_mon(1'b0), .x_usb(x_usb), .mon_sel(mon_sel), .d4080(d4080), .capslk(capslk), .boot64(boot64), .joy_swap(joy_swap), .sid_cfg(sid_cfg), .sid_dg(sid_dg), .av_vdc(av_vdc),
         .vdc_en(vdc_en), .rom_flush_tgl(rom_flush_tgl), .cold_tgl(cold_tgl), .cold_busy(cold_busy), .fb_base(fb_base), .fb_stride(fb_stride),
         .chr_we(chr_we), .chr_a(chr_a), .chr_d(chr_d), .chr_q(chr_q), .dbg_clr_tgl(dbg_clr_tgl), .rom_waits(rom_waits), .rom_fill_max(rom_fill_max), .fr_min(fr_min), .fr_max(fr_max), .ram_cnt(ram_cnt), .act(40'h5A_01_33_22_11),
         .status(8'd0), .rom_busy(1'b0), .rom_hits(32'd0), .rom_misses(32'd0), .fb_latest(8'd0), .fb_seq(8'd0), .fb_over(16'd0), .ev_frame(1'b0),

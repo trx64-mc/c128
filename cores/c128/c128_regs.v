@@ -8,6 +8,7 @@
 //   022 CAPSLK RW     b0: the CAPS LOCK latch (reset 0); toggled by the CAPS LOCK key
 //   023 BOOT64 RW     b0: start like a C64 (taken at the core's reset); reset 0
 //   024 JOY_SWAP RW   b0 = 1: the host's joystick ports 1 and 2 are swapped before the core (T157); live; reset 0
+//   025 AV_VDC RW     b0 = 1: the A/V port's scan-out takes the VDC's newest picture while the pixel layer shows the VIC's (T368); reset 0
 //   028-02A XKEYS RW  the USB keyboard's extra keys, K0-K2 x 8 rows (1 = pressed)
 //   02B XSPECIAL RW   levels of the USB keyboard's special keys, acted on at the rising edge: b0 CAPS LOCK, b1 40/80, b2 monitor switch
 //   030 STATUS R      b0 C64 mode, b1 the Z80 is the CPU, b2 2 MHz, b3 held (Freeze), b4 PAL
@@ -29,6 +30,7 @@
 //   0E0 SID_MODEL RW  b0 = 1: SID 1 is an 8580, b1 = 1: SID 2 is an 8580 (T308 D8) (reset 0: both 6581)   (T308: 0E0-0EB live, no reset, a COLD write leaves them)
 //   0E1 CIA_MODEL RW  b0 = 1: both CIAs are the 8521 (reset 1; 0 = 6526)
 //   0E2 SID2 RW       b0 the second SID on, b1 SID 1 left / SID 2 right, b2 auto mono (reset 7)
+//   0E3 SID_DIGI RW   the digis' level (T368): b1:0 SID 1's (0 off, 1 low, 2 medium, 3 high), b2 = 1: by the model (6581 high, 8580 off); b5:4, b6 SID 2's (reset 0x44)
 //   0E4 F1_BASE, 0E6 F1_OFFSET, 0E8 F2_BASE, 0EA F2_OFFSET  RW  16 bit, the 6581 filter curve of SID 1 and SID 2: base 9 bit (reset 245), offset 11 bit signed (reset -780, read back sign-extended)
 //   100-127 VDC_REG  R   (T257) the VDC's registers as the CPU would read them, without a read's side effects: 100 + n = R n for n = 0-37, 126 the status byte, 127 the
 //                     register selected by $D600; 128-13F read 0xFF. Every read asks the VDC's read-back port (on the ungated sys_clk: it answers with the machine stopped too,
@@ -38,7 +40,7 @@
 //   143 VDC_PK_STAT R   b0: the last read of 100-13F / 142 got no answer from the VDC within 1023 clocks (it returned 0xFF); cleared by the next answered read
 //   080 COLD    W/R   W b0 = 1: cold start - every register of the machine goes to its power-on value (the core's reset line is pulsed and held
 //                     until the frame phase of the power-on start comes round, so the frame phase of the power-on start is kept, T113 5.6; T194: the host scaler's lock is gone from this build) and this page's own
-//                     machine settings (IRQ_EN, MON_SEL, D4080, CAPSLK, BOOT64, JOY_SWAP, XKEYS, XSPECIAL, FB_BASE/FB_STRIDE, VDC_CTRL) take their reset values
+//                     machine settings (IRQ_EN, MON_SEL, D4080, CAPSLK, BOOT64, JOY_SWAP, AV_VDC, XKEYS, XSPECIAL, FB_BASE/FB_STRIDE, VDC_CTRL) take their reset values
 //                     too; R b0 = the cold start is running (up to one frame plus the hold of 256 clocks)
 `timescale 1ns / 1ps
 module c128_regs (
@@ -60,6 +62,8 @@ module c128_regs (
     output wire        boot64,
     output wire        joy_swap,
     output wire        vdc_en,
+    output wire        av_vdc,               // T368: the A/V port shows the VDC while HDMI shows the VIC
+    output wire  [5:0] sid_dg,               // T368: {SID 2 {auto, level}, SID 1 {auto, level}} of the digis
     output wire [45:0] sid_cfg,              // T308 (cpu_clk, quasi-static): {SID 2 model (D8), f2 offset 11, f2 base 9, f1 offset 11, f1 base 9, auto mono, pan, dual, SID 1 model, CIA model}
     output reg  [17:0] vk_req = 18'd0,       // T257: the VDC read-back, to c128_x.v: {request toggle, 1 = VRAM / 0 = register, address or register number}
     input  wire  [8:0] vk_ans,               // {answer toggle, the byte} (sys_clk, three flip-flops here)
@@ -99,6 +103,7 @@ module c128_regs (
     localparam [11:0] R_MACHINE_CAPSLK = 12'h022;
     localparam [11:0] R_MACHINE_BOOT64 = 12'h023;
     localparam [11:0] R_MACHINE_JOY_SWAP = 12'h024;
+    localparam [11:0] R_MACHINE_AV_VDC = 12'h025;
     localparam [11:0] R_MACHINE_XKEYS = 12'h028;
     localparam [11:0] R_MACHINE_XSPECIAL = 12'h02B;
     localparam [11:0] R_MACHINE_STATUS = 12'h030;
@@ -135,6 +140,7 @@ module c128_regs (
     localparam [11:0] R_SID_MODEL = 12'h0E0;
     localparam [11:0] R_SID_CIA = 12'h0E1;
     localparam [11:0] R_SID_SID2 = 12'h0E2;
+    localparam [11:0] R_SID_DIGI = 12'h0E3;
     localparam [11:0] R_SID_F1_BASE = 12'h0E4;
     localparam [11:0] R_SID_F1_OFFSET = 12'h0E6;
     localparam [11:0] R_SID_F2_BASE = 12'h0E8;
@@ -150,6 +156,8 @@ module c128_regs (
     reg         mon_r = 1'b0, d4080_r = 1'b0, caps_r = 1'b0, boot_r = 1'b0, vdc_r = 1'b1, ack_r = 1'b0, joy_r = 1'b0;
     reg  [1:0]  sm_r = 2'b00;                                // T308: b0 SID 1's model, b1 SID 2's (D8) (1 = 8580)
     reg         cm_r = 1'b1;                                 // T308: CIA model (1 = 8521)
+    reg         avv_r = 1'b0;                                // T368
+    reg  [2:0]  dg1_r = 3'b100, dg2_r = 3'b100;              // T368: {auto, level}
     reg  [2:0]  s2_r = 3'd7;                                 // dual, pan, auto mono
     reg  [8:0]  f1b_r = 9'd245, f2b_r = 9'd245;
     reg  [10:0] f1o_r = 11'h4F4, f2o_r = 11'h4F4;            // -780
@@ -193,6 +201,8 @@ module c128_regs (
     assign boot64 = boot_r;
     assign joy_swap = joy_r;
     assign vdc_en = vdc_r;
+    assign av_vdc = avv_r;
+    assign sid_dg = {dg2_r, dg1_r};
     assign x_usb = xk_r;
     assign sid_cfg = {sm_r[1], f2o_r, f2b_r, f1o_r, f1b_r, s2_r[2], s2_r[1], s2_r[0], sm_r[0], cm_r};
     assign fb_base = base_r;
@@ -252,6 +262,7 @@ module c128_regs (
                 R_MACHINE_CAPSLK: caps_r <= wdata[0];
                 R_MACHINE_BOOT64: boot_r <= wdata[0];
                 R_MACHINE_JOY_SWAP: joy_r <= wdata[0];
+                R_MACHINE_AV_VDC: avv_r <= wdata[0];
                 R_MACHINE_XKEYS: xk_r[7:0] <= wdata;
                 R_MACHINE_XKEYS + 12'd1: xk_r[15:8] <= wdata;
                 R_MACHINE_XKEYS + 12'd2: xk_r[23:16] <= wdata;
@@ -271,6 +282,7 @@ module c128_regs (
                 R_SID_MODEL: sm_r <= wdata[1:0];
                 R_SID_CIA: cm_r <= wdata[0];
                 R_SID_SID2: s2_r <= wdata[2:0];
+                R_SID_DIGI: begin dg1_r <= wdata[2:0]; dg2_r <= wdata[6:4]; end
                 R_SID_F1_BASE: f1b_r[7:0] <= wdata;
                 R_SID_F1_BASE + 12'd1: f1b_r[8] <= wdata[0];
                 R_SID_F1_OFFSET: f1o_r[7:0] <= wdata;
@@ -287,7 +299,7 @@ module c128_regs (
                     cold_tgl <= ~cold_tgl;
                     cp <= 1'b1; cseen <= 1'b0;
                     // the machine settings of this page take their power-on values with the machine
-                    irq_en <= 8'd0; cause <= 8'd0; mon_r <= 1'b0; d4080_r <= 1'b0; caps_r <= 1'b0; boot_r <= 1'b0; joy_r <= 1'b0;
+                    irq_en <= 8'd0; cause <= 8'd0; mon_r <= 1'b0; d4080_r <= 1'b0; caps_r <= 1'b0; boot_r <= 1'b0; joy_r <= 1'b0; avv_r <= 1'b0;
                     xk_r <= 24'd0; xs_r <= 3'd0; base_r <= 32'h01D00000; stride_r <= 32'h00100000; vdc_r <= 1'b1;
                 end
                 default: ;
@@ -309,6 +321,7 @@ module c128_regs (
                 R_MACHINE_CAPSLK: q <= {7'd0, caps_r};
                 R_MACHINE_BOOT64: q <= {7'd0, boot_r};
                 R_MACHINE_JOY_SWAP: q <= {7'd0, joy_r};
+                R_MACHINE_AV_VDC: q <= {7'd0, avv_r};
                 R_MACHINE_XKEYS: q <= xk_r[7:0];
                 R_MACHINE_XKEYS + 12'd1: q <= xk_r[15:8];
                 R_MACHINE_XKEYS + 12'd2: q <= xk_r[23:16];
@@ -352,6 +365,7 @@ module c128_regs (
                 R_SID_MODEL: q <= {6'd0, sm_r};
                 R_SID_CIA: q <= {7'd0, cm_r};
                 R_SID_SID2: q <= {5'd0, s2_r};
+                R_SID_DIGI: q <= {1'b0, dg2_r, 1'b0, dg1_r};
                 R_SID_F1_BASE: q <= f1b_r[7:0];
                 R_SID_F1_BASE + 12'd1: q <= {7'd0, f1b_r[8]};
                 R_SID_F1_OFFSET: q <= f1o_r[7:0];

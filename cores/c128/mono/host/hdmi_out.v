@@ -94,6 +94,7 @@ module hdmi_out #(
     // and av_rstd (top.v, cpu_clk side, quasi-static) are the scan-out's mode and standard; its words (sys_clk) leave on avx_* for the core's one av_port.
     output wire        av_menu,
     input  wire [1:0]  av_rmode, av_rstd,
+    input  wire [24:0] av_alt,           // T368 (sys_clk): the VDC's picture for the scan-out while the layer shows the VIC's (av_rgb.v alt)
     input  wire [1:0]  vmode_sys,        // sys_clk: the System Mode in use (the scan-out's line follows the clock, av_rgb.v)
     output wire        avx_hs, avx_cs, avx_de, avx_v60,
     output wire [23:0] avx_rgb,
@@ -241,7 +242,7 @@ module hdmi_out #(
     wire [7:0] avr_r, avr_g, avr_b;
     wire       avr_syn_n, avr_fb;
     av_rgb #(.PORT(0)) avr (
-        .cpu_clk(cpu_clk), .r_mode(av_rmode), .r_std(av_rstd), .r_col(2'd0),
+        .cpu_clk(cpu_clk), .r_mode(av_rmode), .r_std(av_rstd), .r_col(2'd0), .alt(av_alt),
         .r_ctrl(avc_ctrl), .r_w(avc_w), .r_h(avc_h), .r_stride(avc_stride), .r_front(avc_front), .r_back(avc_back),
         .cfg_tgl(avc_cfg), .front_tgl(avc_fr), .back_tgl(avc_bk),
         .pix_y(pix_y), .vmode(vmode_sys),

@@ -44,6 +44,9 @@ module av_rgb #(
     input  wire [15:0]  r_w, r_h, r_stride,
     input  wire [31:0]  r_front, r_back,
     input  wire         cfg_tgl, front_tgl, back_tgl,
+    // T368 (this core's edit): another picture than the layer's, {on, 480 rows (else 400), DDR2 address 26:4} in clk: 640 pixels RGB565, 1280 bytes a row,
+    // shown while the layer's format is 3 (the VIC's capture, which this module does not show), so an open menu is still the layer's
+    input  wire [24:0]  alt,
     // the core's raster (sys_clk), for std 0; the System Mode in use (sys_clk), whose clock sys_clk is
     input  wire [8:0]   pix_y,
     input  wire [1:0]   vmode,
@@ -85,6 +88,20 @@ module av_rgb #(
         end
         if (s_fr[2] != s_fr[1]) c_show <= r_front[26:4];
         if (s_bk[2] != s_bk[1]) c_show <= r_back[26:4];
+    end
+    // T368: what the next frame shows, the layer's registers or `alt`; a register stage in front of the frame's own settings
+    wire       alt_c = alt[24] && c_ctrl[3:1] == 3'd3;
+    reg [3:0]  u_ctrl = 4'd0;
+    reg [9:0]  u_w = 10'd0;
+    reg [10:0] u_h = 11'd0;
+    reg [15:0] u_stride = 16'd0;
+    reg [26:4] u_show = 23'd0;
+    always @(posedge clk) begin
+        u_ctrl   <= alt_c ? 4'b0011 : c_ctrl[3:0];
+        u_w      <= alt_c ? 10'd640 : c_w;
+        u_h      <= alt_c ? (alt[23] ? 11'd480 : 11'd400) : c_h;
+        u_stride <= alt_c ? 16'd1280 : c_stride;
+        u_show   <= alt_c ? alt[22:0] : c_show;
     end
     wire on = mo2[1:0] == 2'd1 || mo2[1:0] == 2'd2;         // RGB or S-Video: the window is fetched
 
@@ -133,29 +150,29 @@ module av_rgb #(
     reg [10:0] f_src0 = 11'd0;                           // first source line
     reg [15:0] f_stride = 16'd0;
     reg [26:4] f_show = 23'd0;
-    wire        fmt2_c = FMT2 != 0 && c_ctrl[3:1] == 3'd2;      // 32 bit pixels: four to a word (FMT2 = 0: never, the muxes fold away)
-    wire [7:0]  n_new  = fmt2_c ? c_w[9:2] + {7'd0, c_w[1:0] != 2'd0} : {1'b0, c_w[9:3]} + {7'd0, c_w[2:0] != 3'd0};
+    wire        fmt2_c = FMT2 != 0 && u_ctrl[3:1] == 3'd2;      // 32 bit pixels: four to a word (FMT2 = 0: never, the muxes fold away)
+    wire [7:0]  n_new  = fmt2_c ? u_w[9:2] + {7'd0, u_w[1:0] != 2'd0} : {1'b0, u_w[9:3]} + {7'd0, u_w[2:0] != 3'd0};
     wire        n_fits = ((n_new - 8'd1) >> AW) == 8'd0;        // the line (n_new >= 1 words) fits the RAM pair: its last word is word n_new - 1 < 2^AW
     wire [10:0] act_x = {2'b00, ACT};
-    wire        two_n = c_h > act_x + {2'b00, ACT[8:2]};        // taller than 1.25 x the window: two lines into one
-    wire [10:0] hs_n  = two_n ? {1'b0, c_h[10:1]} : c_h;
+    wire        two_n = u_h > act_x + {2'b00, ACT[8:2]};        // taller than 1.25 x the window: two lines into one
+    wire [10:0] hs_n  = two_n ? {1'b0, u_h[10:1]} : u_h;
     wire        crop  = hs_n > act_x;
     wire [10:0] over  = hs_n - act_x;
     wire [8:0]  FIT   = s60 ? 9'd224 : 9'd272;               // T259 D23: rows a TV shows (the 60 Hz menu lost its top and foot bars)
     wire        fit_n = two_n && hs_n > {2'b00, FIT};       // a tall source: fitted, not cropped
     reg  [10:0] f_h = 11'd0;                                 // source lines (the fit's accumulator step)
     always @(posedge clk) if (hc == 12'd0 && ly == 9'd3) begin
-        f_en   <= on && c_ctrl[0] && (c_ctrl[3:1] == 3'd1 || fmt2_c) && c_w != 10'd0 && c_h != 11'd0 && n_fits;
+        f_en   <= on && u_ctrl[0] && (u_ctrl[3:1] == 3'd1 || fmt2_c) && u_w != 10'd0 && u_h != 11'd0 && n_fits;
         f_fmt2 <= fmt2_c;
         f_two  <= two_n;
-        f_w    <= c_w;
+        f_w    <= u_w;
         f_n    <= n_new;
         f_rows <= fit_n ? FIT : crop ? ACT : hs_n[8:0];
         f_top  <= fit_n ? (ACT - FIT) >> 1 : crop ? 9'd0 : (ACT - hs_n[8:0]) >> 1;
         f_src0 <= (crop && !two_n) ? {1'b0, over[10:1]} : 11'd0;
-        f_h    <= c_h;
-        f_stride <= c_stride;
-        f_show <= c_show;
+        f_h    <= u_h;
+        f_stride <= u_stride;
+        f_show <= u_show;
     end
 
     // ---- line requests: at hc 8 of line L the source line(s) of window line L + 1, into pair (L + 1) mod 2

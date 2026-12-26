@@ -231,6 +231,7 @@ module c64_core_c128 #(
     input  wire       x_d4080,              // the 40/80 DISPLAY switch is down (80 columns at reset)
     input  wire       x_boot64,             // start as a C64 (taken at reset)
     input  wire [45:0] sid_cfg,             // T308 (cpu_clk, quasi-static): {SID 2 model (1 = 8580, D8), SID 2 offset 11, base 9, SID 1 offset 11, base 9, auto mono, pan, dual SID, SID 1 model (1 = 8580), CIA model (1 = 8521)}
+    input  wire  [5:0] sid_dg,              // T368 (cpu_clk, quasi-static): the digi level, {SID 2 {auto, level}, SID 1 {auto, level}}
     input  wire       vd_clk,               // variant 2: the application's window into the VDC (VRAM, registers, dirty bits)
     input  wire [15:0] vd_addr,
     input  wire       vd_we,
@@ -308,9 +309,12 @@ module c64_core_c128 #(
     localparam [45:0] SC_RESET = {1'b0, 11'h4F4, 9'd245, 11'h4F4, 9'd245, 3'b111, 1'b0, 1'b1};
     // T308: the SID and CIA settings of the register page, two flip-flops into this clock (as the sockets' addressing above)
     (* ASYNC_REG = "TRUE" *) reg [45:0] sc1 = SC_RESET, sc = SC_RESET;   // the register page's reset values (c128_regs.v)
+    (* ASYNC_REG = "TRUE" *) reg [5:0] dg1 = 6'b100100, dg = 6'b100100;
     always @(posedge clk) begin
         sc1 <= sid_cfg;
         sc  <= sc1;
+        dg1 <= sid_dg;
+        dg  <= dg1;
     end
     wire [15:0] flags = C64_FLAGS | {3'd0, reu_en, cart_cfg || s_present, 6'd0, sc[4:0]};
 
@@ -533,7 +537,7 @@ module c64_core_c128 #(
         .usb_dp_0(usb_dp_0), .usb_dn_0(usb_dn_0), .usb_pullup_dp_0(), .usb_pullup_dn_0(),
         .usb_dp_1(usb_dp_1), .usb_dn_1(usb_dn_1), .usb_pullup_dp_1(), .usb_pullup_dn_1(),
 
-        .flags(flags), .sid_fc(sc[44:5]), .sid2_model(sc[45]), .reu_size(reu_size),
+        .flags(flags), .sid_fc(sc[44:5]), .sid2_model(sc[45]), .sid_dg(dg), .reu_size(reu_size),
 
         .iec_data_out(iec_data_o), .iec_clk_out(iec_clk_o), .iec_atn_out(iec_atn_o),
         .iec_data_in(iec_data_i), .iec_clk_in(iec_clk_i), .iec_atn_in(iec_atn_i),

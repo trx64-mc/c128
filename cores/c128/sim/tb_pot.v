@@ -43,7 +43,7 @@ module tb_pot;
   reg m1 = 1'b0, m2 = 1'b0;                    // T308 D8: SID 1's and SID 2's model (1 = 8580)
   c64_redip_sid_pot_c128 sid0 (.clk(clk), .reset(reset), .clk_phi(phi), .phi2_n(strobe), .clk_sample(tmds), .reset_sample(reset_s),
     .cen(sid_cen), .we(sid_we), .addr(sid_addr), .din(sid_din), .dout(sid_dout), .audio_sample_en(1'b0),
-    .audio_sample_word_0(aw0), .audio_sample_word_1(aw1), .sid_model(m1), .sid2_model(m2), .sid_dual(1'b0), .sid_pan(1'b0), .sid_auto_mono(1'b0),
+    .audio_sample_word_0(aw0), .audio_sample_word_1(aw1), .sid_model(m1), .sid2_model(m2), .sid1_digi(3'b100), .sid2_digi(3'b100), .sid_dual(1'b0), .sid_pan(1'b0), .sid_auto_mono(1'b0),
     .fc1_base(9'd245), .fc1_offset(-11'sd780), .fc2_base(9'd245), .fc2_offset(-11'sd780),
     .pot_x(sid_pot_x), .pot_y(sid_pot_y), .pot_dis(pot_dis));
 

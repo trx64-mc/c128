@@ -24,7 +24,7 @@
 
 // T308: a copy of vendor/icepi/c64_redip_sid/sid_api.sv (host-pinned, contract/host_pin.txt, so not edited) as module sid_api_c128, with five more
 // inputs: the 6581 filter curve (base, offset) of each SID, which the vendor text fixes to 245 / -780 and 240 / -785, and (D8) SID 2's own model
-// (sid2_model; sid_model is SID 1's), where the vendor text gives both engines sid_model. Nothing else differs.
+// (sid2_model; sid_model is SID 1's), where the vendor text gives both engines sid_model, and (T368) the digi level of each SID. Nothing else differs.
 // (vendor) `default_nettype none
 `timescale 1 ns / 1 ps
 
@@ -62,7 +62,11 @@ module sid_api_c128 (
     input wire  [8:0]  sid2_fc_base,
     input wire signed [10:0] sid2_fc_offset,
     // T308 D8: SID 2's model (1 = 8580); sid_model above is SID 1's
-    input wire         sid2_model
+    input wire         sid2_model,
+    // T368: the voice DC of SID 1 and SID 2 (what makes $D418 digis audible): {auto, level}; auto = by the model (6581 full, 8580 none),
+    // else the level 0 none, 1 a quarter, 2 a half, 3 the full DC of a 6581, whatever the model (sid_multi.sv's cfg_auto / cfg_digi)
+    input wire  [2:0]  sid1_digi,
+    input wire  [2:0]  sid2_digi
 );
 
     // Two SIDs: SID 1 is always located at D400, SID 2 at D420 / D500 (or
@@ -211,8 +215,8 @@ module sid_api_c128 (
         .model         (model),
         .variant       (variant),
         .res_hi        (model),
-        // The 6581 has a voice DC offset (digis), the 8580 has not.
-        .digi          ({ model[1] ? 2'd0 : 2'd3, model[0] ? 2'd0 : 2'd3 }),
+        .digi          ({ sid2_digi[2] ? (model[1] ? 2'd0 : 2'd3) : sid2_digi[1:0],
+                          sid1_digi[2] ? (model[0] ? 2'd0 : 2'd3) : sid1_digi[1:0] }),
         .fc_base       ({ sid2_cfg.fc_base, sid1_cfg.fc_base }),
         .fc_offset     ({ sid2_cfg.fc_offset, sid1_cfg.fc_offset }),
         .fc_sel        (4'd0),

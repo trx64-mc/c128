@@ -198,6 +198,7 @@
     reg  x_d4080 = 0;
     reg  x_boot64 = 0;
     reg  [45:0] sid_cfg = 0;
+    reg  [5:0] sid_dg = 6'b100100;
     reg  vd_clk = 0;
     reg  [15:0] vd_addr = 0;
     reg  vd_we = 0;

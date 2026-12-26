@@ -1410,6 +1410,7 @@ module top #(
     wire        av_menu_c;
     wire        avx_hs, avx_cs, avx_de, avx_v60;
     wire [23:0] avx_rgb;
+    wire [24:0] vdc_av;                     // T368: layer 2's VDC_AV_O: with "the other chip" on the A/V port and the VIC on HDMI (0x4F0A b4 set by the app) the scan-out takes the VDC's picture
     hdmi_out #(.SMOOTH(1)) hout (
         .clk50(clk50), .cpu_clk(cpu_clk), .sys_clk(sys_clk),
         .cdce_rst(por_rst | ~clocks_ok), .gt_rst(gt_rst), .c64_type(1'b0), .fam_v60(mc_cdce_v60), .core_decouple(core_decouple),
@@ -1428,7 +1429,7 @@ module top #(
         .pix_color(pix_color), .pix_x(pix_x), .pix_y(pix_y), .v60(v60), .scanlines(scanlines),
         .pal_we(pal_we), .pal_addr(pal_addr), .pal_wdata(pal_wdata), .x_text(x_text),
         .snd_hold(snd_hold), .snd_tgl(snd_tgl), .av_mode(av_mode),
-        .av_menu(av_menu_c), .av_rmode(av_menu_c ? av_mode : 2'd0), .av_rstd((vmode_sys == 2'd1 || vmode_sys == 2'd2) ? 2'd2 : 2'd1), .vmode_sys(vmode_sys),
+        .av_menu(av_menu_c), .av_alt(vdc_av), .av_rmode(av_menu_c ? av_mode : 2'd0), .av_rstd((vmode_sys == 2'd1 || vmode_sys == 2'd2) ? 2'd2 : 2'd1), .vmode_sys(vmode_sys),
         .avx_hs(avx_hs), .avx_cs(avx_cs), .avx_de(avx_de), .avx_v60(avx_v60), .avx_rgb(avx_rgb),
         .gt_ready(gt_ready), .video_locked_s(video_locked_s), .hdmi_meas(hdmi_meas_s)
     );
@@ -1665,6 +1666,7 @@ module top #(
         .IEC_DATA_O(l2_IEC_DATA_O),
         .IEC_RESET_O(l2_IEC_RESET_O),
         .IEC_SRQ_I(IEC_SRQ_I),
+        .VDC_AV_O(vdc_av),
         .IEC_SRQ_O(l2_IEC_SRQ_O),
         .SLOT_ADDRDIR(l2_SLOT_ADDRDIR),
         .SLOT_ADDROEn(l2_SLOT_ADDROEn),
