@@ -1,8 +1,8 @@
 core C128 Commodore 128
 area F1 Home
   tab 1 Home
-    task Reset (closes the menu)
-    task Reload ROMs, reset (closes the menu)
+    fixed Reset
+    fixed Restart Core
     media Drive {Drive Bus ID}:
     fixed Save as config...
     fixed Load config...
@@ -63,7 +63,6 @@ area F5 C128
 area F8 System (shifted)
   tab 1 System
     heading Actions
-    fixed Restart core
     fixed Return to host menu
     fixed Power cycle
     fixed Power off

@@ -1,15 +1,21 @@
 # Commodore 128
 
-The Commodore 128 and 128D for TRX64U MultiCore on the C64 Ultimate and the Ultimate 64 Elite II (XC7A50T).
+The Commodore 128 and 128D for TRX64U MultiCore on the C64 Ultimate and the Ultimate 64 Elite II (XC7A50T or XC7A100T).
 
 | Core | Folder | Version |
 |---|---|---|
-| Commodore 128 | `cores/c128/` | 0.6.0 |
+| Commodore 128 | `cores/c128/` | 0.7.0 |
 
 Each core is a large core: its own bitstream, its own `.cor`, its own app. State in the registry: maintained.
 
 C128 and C128D: the 8502 with the Z80, the MMU, the VIC-II and the 80-column VDC with 64 KiB, two SIDs, both CIAs, drive A as a 1541, 1571 or 1581, a REU and the datasette port.
 The picture goes to HDMI and to the A/V port.
+
+## New in 0.7.0
+
+- **For both FPGAs**: a release holds one file for a board with the XC7A50T (`c128.cor`) and one for a board with the XC7A100T (`c128_100T.cor`), with the same version. F8 System of host 0.4.0 shows the board's FPGA. On the card the name is always `c128.cor`.
+- **`Reset` and `Restart Core`** are the first two rows of F1. `Reset` resets the machine. `Restart Core` starts the core completely new, as from the host's menu: the core, the ROMs and the settings. The files in the media slots stay in. This needs MultiCore 0.4.0; an older host loads the ROMs again and resets the machine. The rows `Reload ROMs, reset` and `Restart core` in F8 are gone.
+- **A new browser asks at the board**: the screen shows a question with a code, and RETURN allows it. One permission is good for the host and for all cores that have this change.
 
 ## 40 and 80 columns
 
