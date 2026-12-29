@@ -15,7 +15,8 @@ The picture goes to HDMI and to the A/V port.
 
 - **For both FPGAs**: a release holds one file for a board with the XC7A50T (`c128.cor`) and one for a board with the XC7A100T (`c128_100T.cor`), with the same version. F8 System of host 0.4.0 shows the board's FPGA. On the card the name is always `c128.cor`.
 - **`Reset` and `Restart Core`** are the first two rows of F1. `Reset` resets the machine. `Restart Core` starts the core completely new, as from the host's menu: the core, the ROMs and the settings. The files in the media slots stay in. This needs MultiCore 0.4.0; an older host loads the ROMs again and resets the machine. The rows `Reload ROMs, reset` and `Restart core` in F8 are gone.
-- **A new browser asks at the board**: the screen shows a question with a code, and RETURN allows it. One permission is good for the host and for all cores that have this change.
+- **A web page for the running core**: open the board's address in a browser and enter the PIN of the host's page. The page shows the core's menu, media and settings. The PIN and the access key for scripts are the host's, one for all cores built with this change; host 0.4.0 sets them (F8, tab Network).
+- **One MultiCore folder**: the core finds the library of the network drives in the MultiCore folder of host 0.4.0, no longer only in the flash.
 
 ## 40 and 80 columns
 
