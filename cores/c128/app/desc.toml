@@ -1000,3 +1000,71 @@ ext = ".g71"
   bind = [ { arg = "slot", str = "iec:drive_a" }, { arg = "path", file = true } ]
   closes_menu = true
 
+# T389 D10: the status panels of the web page and the terminal (api.md 10.2)
+[[panel]]
+title = "MACHINE"
+rows = [
+  { label = "Video", setting = "System Mode" },
+  { label = "Screen", setting = "Picture shown" },
+  { label = "ROM set", setting = "ROM set" },
+  { label = "Picture", state = "video.line" },
+  { label = "Up", state = "machine.uptime" },
+]
+
+[[panel]]
+title = "DRIVES"
+rows = [
+  { label = "Disk", state = "drive.drive_a.image" },
+  { label = "Drive", setting = "Drive" },
+  { label = "Drive model", setting = "Drive model" },
+  { label = "Bus ID", setting = "Drive Bus ID" },
+  { label = "SD", state = "media.sd" },
+  { label = "USB0", state = "media.usb0" },
+]
+
+[[panel]]
+title = "SOUND"
+rows = [
+  { label = "SID 1", setting = "SID model" },
+  { label = "SID 2", setting = "SID 2" },
+  { label = "SID 2 model", setting = "SID 2 model" },
+]
+
+[[panel]]
+title = "INPUT"
+rows = [
+  { label = "Joystick ports", setting = "Joystick ports" },
+  { label = "USB mouse", setting = "USB Mouse" },
+  { label = "Datasette port", setting = "Datasette port" },
+]
+
+# T389 D11: the core's own operations in words (api.md 10.3)
+[[command]]
+op = "c128.run_prg"
+title = "Load and run a program"
+help = "Resets the machine, loads a .prg file and starts it."
+word = "/run"
+
+[[command]]
+op = "c128.load_prg"
+title = "Load a program"
+help = "Loads a .prg file into the machine as it is now; nothing is typed."
+word = "/load"
+
+[[command]]
+op = "c128.type_script"
+title = "Reset and type"
+help = "Resets the machine and types the given lines at READY."
+word = "/type"
+
+[[command]]
+op = "c128.toggle_picture"
+title = "Picture 40 / 80"
+help = "Shows the other video chip's picture, 40 or 80 columns."
+word = "/picture"
+
+[[command]]
+op = "c128.load_rom"
+title = "Load a system ROM image"
+help = "Loads a 72 KiB C128 system ROM image from a file."
+word = "/romimage"
