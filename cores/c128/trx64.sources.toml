@@ -139,10 +139,10 @@ mode = "100644"
 
 [[source]]
 id = "host-platform/large-core-host"
-release = "kit-0.1.0"
+release = "kit-0.3.0"
 repository = "trx64-mc/sdk-foundation"
-commit = "082106aa073d8b38099ebea94d0d2959673d7310"
-archive_sha256 = "26c3f783da602fef5f16856bac67f8845cb503f728f284d5d81d8024e1f21096"
+commit = "1d023ea6b5ddbeea1caef5dc7848417640cc5408"
+archive_sha256 = "4d0b46a81964ec16662542052baccdb208833535a6d7381b4d705bb99bcf07f5"
 
 [[source.file]]
 from = "blocks/host-platform/large-core-host/variants/c128-fork/cache_cfg_pkg.vhd"
@@ -219,7 +219,7 @@ mode = "100644"
 [[source.file]]
 from = "blocks/host-platform/large-core-host/case_leds.v"
 to = "cores/c128/mono/host/case_leds.v"
-sha256 = "22b0d1a93de85f2e23c0b3e5617790cb25cb42dea46575e161fecc7cbcebccba"
+sha256 = "0b0425d1bc0562eacde81e8eb9735107d1248367fc6bb1c08b8b20ba3a3e55fd"
 mode = "100644"
 
 [[source.file]]
@@ -279,7 +279,7 @@ mode = "100644"
 [[source.file]]
 from = "blocks/host-platform/large-core-host/gideon_vhdl.tcl"
 to = "cores/c128/mono/host/gideon_vhdl.tcl"
-sha256 = "1ca451ab716e70bf6e4eb12950078b73813c9c943f1ca4734cfebf3d3ea60134"
+sha256 = "48697225a4e34d39707276ea17f96134d228fd77c526dd8ac34a8754a44f85d2"
 mode = "100644"
 
 [[source.file]]
@@ -333,7 +333,7 @@ mode = "100644"
 [[source.file]]
 from = "blocks/host-platform/large-core-host/variants/c128/hdmi_timing.v"
 to = "cores/c128/mono/host/hdmi_timing.v"
-sha256 = "883a372ee6005c1feac436998c75343a9e0186fe631a0dfb148c073cdde265f7"
+sha256 = "78ea62cb540140aca16525dfa4c25b06fc7d903c40968de73720615b8d069316"
 mode = "100644"
 
 [[source.file]]
@@ -387,7 +387,7 @@ mode = "100644"
 [[source.file]]
 from = "blocks/host-platform/large-core-host/pins.xdc"
 to = "cores/c128/mono/host/pins.xdc"
-sha256 = "4285a41fb9db6ab860be263191ba739110a3cf20e22a16496595c2aa7957632f"
+sha256 = "b34680f478ae435e68957f747a94840ef4f567172cd5bf3943511a6bf2736a2f"
 mode = "100644"
 
 [[source.file]]
@@ -447,7 +447,7 @@ mode = "100644"
 [[source.file]]
 from = "blocks/host-platform/large-core-host/variants/c128/top.v"
 to = "cores/c128/mono/host/top.v"
-sha256 = "fc22d24e439430f9151b2237c33f2d72d0764c6afc6b1e0366b77cd3f60e3d9f"
+sha256 = "e7d2a4cfe7f8548794b2fa6639818dda6473e6df0fbbf4ec154dc4cbdaf689b8"
 mode = "100644"
 
 [[source.file]]
@@ -477,7 +477,7 @@ mode = "100644"
 [[source.file]]
 from = "blocks/host-platform/large-core-host/variants/c128/ultimate_sys.vhd"
 to = "cores/c128/mono/host/ultimate_sys.vhd"
-sha256 = "5d922d3286f31f95b42823edf09fa51e50d7d66d5769f6a06d67d7e2a5c055d0"
+sha256 = "add95b4e3dff7f5f06f9b4f446d7fa61b04c965274b720b01dfa3cc9cba51cef"
 mode = "100644"
 
 [[source.file]]
@@ -507,7 +507,13 @@ mode = "100644"
 [[source.file]]
 from = "blocks/host-platform/large-core-host/variants/c128-fork/top.v"
 to = "cores/c128/mono/top.v"
-sha256 = "504793c0dc85f472731eeda93d32c8bcd0d500f7bcabc60278d463a034d36d67"
+sha256 = "048f69d8423775b4c30371f5ee2f946095b19744716f31af7c544ef779bab36a"
+mode = "100644"
+
+[[source.file]]
+from = "blocks/host-platform/large-core-host/spdif_out.v"
+to = "cores/c128/mono/host/spdif_out.v"
+sha256 = "7d5ccc5606918a7523be9db16a9683c6d4851e7f91ad6ae071f60463d85fb50d"
 mode = "100644"
 
 [[source]]
