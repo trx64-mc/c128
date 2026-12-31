@@ -2,6 +2,7 @@
 schema = 1
 
 [files]
+"cores/c128/mono/host/sd_port.vhd" = "cores/c128/blocks/host-platform/sd-slow/sd_port.vhd"
 "cores/c1541/drive_leds_map.v" = "cores/c1541/drive_leds_map.v"
 "cores/c64u/c64u_cw.vh" = "cores/c64u/c64u_cw.vh"
 "cores/c64u/c64u_io.v" = "cores/c64u/c64u_io.v"
