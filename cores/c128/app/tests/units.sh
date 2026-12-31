@@ -32,7 +32,7 @@ c128app run c128_sid test_c128_sid.cc $C128D
 c128app run c128_usbmouse test_usbmouse.cc $C128D
 # T239.5 D13: every key of its menu against its golden (c128_keywalk: golden/keywalk_c128.txt, ids_c128.txt) and its declaration over the API (c128_uicover), TEST_APP_C128
 c128app run c128_keywalk test_keywalk.cc libfiles.cc instfiles.cc instcore.cc $C128D
-c128app run c128_uicover test_uicover.cc uiapp.cc libfiles.cc $SVC $C128D
+c128app run c128_uicover test_uicover.cc uiapp.cc appdlg.cc libfiles.cc $SVC $C128D
 c128app run c128_mounts $C128M
 # the C128's rows of the host's ROM table: gen_romreq built as the C128's app, its rows in the host's table
 t_romreq_c128() {
