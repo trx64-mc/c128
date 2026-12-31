@@ -313,12 +313,22 @@ names = ["1541.rom", "1541.bin", "1541-ii.bin", "1541-ii.rom", "1541ii.rom", "15
 sizes = [16384, 32768]
 shared = true
 put_op = "c128.put_drive_rom"
+sha1 = [
+    "ab16f56989b27d89babe5f89c5a8cb3da71a82f0 325302-01+901229-05",
+    "d3b78c3dbac55f5199f33f3fe0036439811f7fb3 251968-03 1541-II",
+    "38a7a489c7bbc8661cf63476bf1eb07b38b1c704 251968-02 1541C",
+    "8e893932de8cce244117fcea4c46b7c39c6a7765 251968-01 1541C",
+]
 
 [[rom]]
 role = "1581 drive"
 names = ["1581.rom", "1581.bin", "dos1581.rom", "dos1581-318045-02.bin"]
 sizes = [32768]
 put_op = "c128.put_drive_rom1581"
+sha1 = [
+    "01228eae6f066bd9b7b2b6a7fa3f667e41dad393 318045-02",
+    "3fc088349ab83e8f5948b7670c866a3c954e6164 318045-01",
+]
 
 # T170 D8: the user's 1571 ROM (32 KiB), never in the repository; with it in the core folder the drive is a 1571 (fast serial, about five times the 1541's load speed), except under the ROM set JiffyDOS with a JiffyDOS 1541 ROM and no JiffyDOS 1571 ROM (D10)
 [[rom]]
@@ -326,6 +336,10 @@ role = "1571 drive"
 names = ["1571.rom", "1571.bin", "dos1571.rom", "dos1571", "dos1571-318047-02.bin", "dos1571-310654-05.bin", "1571.310654-05.bin", "dos1571-310654-03.bin"]
 sizes = [32768]
 put_op = "c128.put_drive_rom1571"
+sha1 = [
+    "f1be619c106641a685f6609e4d43d6fc9eac1e70 310654-05",
+    "e649ef4419d65829d2afd65e07d31f3ce147d6eb 310654-03",
+]
 
 # T170 D10: the user's JiffyDOS 1571 ROM (32 KiB), never in the repository; with it in the core folder and the ROM set JiffyDOS, drive 8 is the 1571 with this ROM
 [[rom]]
@@ -333,6 +347,9 @@ role = "JiffyDOS 1571 drive"
 names = ["jiffydos_1571.bin", "jiffydos_1571.rom", "jiffydos-1571.bin", "jiffydos1571.bin"]
 sizes = [32768]
 put_op = "c128.put_drive_rom_jiffy1571"
+sha1 = [
+    "d4b79b60cf1eaa399d0932200eb7811e00455249 JiffyDOS 6.01 1571",
+]
 
 # T258: VICE's six files are the parts of the system image (spec 1): found by VICE's names, the image is made from them at their offsets when no image file is found
 [[rom]]
@@ -341,6 +358,9 @@ names = ["basic64-901226-01.bin"]
 sizes = [8192]
 into = 1
 at = 0x00000
+sha1 = [
+    "79015323128650c742a3694c9429aa91f355905e 901226-01",
+]
 
 [[rom]]
 role = "C64 KERNAL"
@@ -348,6 +368,9 @@ names = ["kernal64-901227-03.bin"]
 sizes = [8192]
 into = 1
 at = 0x02000
+sha1 = [
+    "1d503e56df85a62fee696e7618dc5b4e781df1bb 901227-03",
+]
 
 [[rom]]
 role = "C128 editor and KERNAL"
@@ -355,6 +378,9 @@ names = ["kernal-318020-05.bin"]
 sizes = [16384]
 into = 1
 at = 0x04000
+sha1 = [
+    "ceb6e1a1bf7e08eb9cbc651afa29e26adccf38ab 318020-05",
+]
 
 [[rom]]
 role = "C128 BASIC low"
@@ -362,6 +388,9 @@ names = ["basiclo-318018-04.bin"]
 sizes = [16384]
 into = 1
 at = 0x08000
+sha1 = [
+    "d53a7884404f7d18ebd60dd3080c8f8d71067441 318018-04",
+]
 
 [[rom]]
 role = "C128 BASIC high"
@@ -369,6 +398,9 @@ names = ["basichi-318019-04.bin"]
 sizes = [16384]
 into = 1
 at = 0x0C000
+sha1 = [
+    "c4fb4a714e48a7bf6c28659de0302183a0e0d6c0 318019-04",
+]
 
 [[rom]]
 role = "Character ROM"
@@ -376,6 +408,10 @@ names = ["chargen-315079-01.bin"]
 sizes = [8192]
 into = 1
 at = 0x10000
+sha1 = [
+    "638f8aff51c2ac4f99a55b12c4f8c985ef4bebd3 315079-01",
+    "29ed066d513f2d5c09ff26d9166ba23c2afb2b3f 390059-01",
+]
 
 # ---- settings
 # the 40/80 DISPLAY key, live (T368 D3): a program reads it at any time, the KERNAL at a reset and at RUN/STOP + RESTORE. The key keeps the text it had when the row acted at the next reset,
