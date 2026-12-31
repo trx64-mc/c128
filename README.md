@@ -4,12 +4,20 @@ The Commodore 128 and 128D for TRX64U MultiCore on the C64 Ultimate and the Ulti
 
 | Core | Folder | Version |
 |---|---|---|
-| Commodore 128 | `cores/c128/` | 0.7.0 |
+| Commodore 128 | `cores/c128/` | 0.8.0 |
 
 Each core is a large core: its own bitstream, its own `.cor`, its own app. State in the registry: maintained.
 
 C128 and C128D: the 8502 with the Z80, the MMU, the VIC-II and the 80-column VDC with 64 KiB, two SIDs, both CIAs, drive A as a 1541, 1571 or 1581, a REU and the datasette port.
 The picture goes to HDMI and to the A/V port.
+
+## New in 0.8.0
+
+- **The LEDs of the case** show what you choose in the host's F8 (MultiCore 0.4.1). For this core the drive lamp is drive A.
+- **Sound on the optical S/PDIF output.**
+- **A steadier picture for capture devices**: the sync of the picture is corrected. The pause after a change of the picture and the time of the question follow the host's `Sync pause` and `Confirm time` (MultiCore 0.4.1).
+- **Known ROM dumps are recognised** by their checksum: the menu can name the version of a ROM file, and the host's ROM import finds a known dump under another name. Any other file is taken as before. The 72 KiB image `boot0.rom` has no sum.
+- Built with SDK 0.11.0.
 
 ## New in 0.7.0
 
