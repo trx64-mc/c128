@@ -18,6 +18,7 @@ The picture goes to HDMI and to the A/V port.
 - **A steadier picture for capture devices**: the sync of the picture is corrected. The pause after a change of the picture and the time of the question follow the host's `Sync pause` and `Confirm time` (MultiCore 0.4.1).
 - **ROM versions**: the menu names a known dump of a ROM, and the host's ROM import (F8 System > `Cores and ROMs`, key **I**) finds such a dump under any file name. No file is refused for its checksum. The 72 KiB image `boot0.rom` has no sum.
 - **For scripts on the network**: the core describes status panels (the drives, the machine, sound, input) and its own operations to clients of its web interface.
+- **Bug report** in the core's F8 writes the report now. Before, it did nothing ([#563](https://github.com/Jondalar/TRX64U-MultiCore/issues/563)).
 - Built with SDK 0.11.0.
 
 ## New in 0.7.0
