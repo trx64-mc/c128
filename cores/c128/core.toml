@@ -1,7 +1,7 @@
 # The core's descriptor. Moved from TRX64U-MultiCore (PROVENANCE.md). The gateware's build variant is in build.tcl, not here.
 id           = "c128"
 name         = "Commodore 128"
-version      = "0.8.0"
+version      = "0.9.0"
 parts        = ["t50", "t100"]
 experimental = false
 layer2_extra = ["IEC_SRQ_I", "IEC_SRQ_O", "IEC_RESET_O", "VDC_AV_O"]
